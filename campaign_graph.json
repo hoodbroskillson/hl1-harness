@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-11-28T15:37:33.524594+00:00",
+  "nodes": [
+    {
+      "id": "goal:7bd37e1ee0ebbaa1",
+      "node_type": "goal",
+      "fingerprint": "7bd37e1ee0ebbaa11d7c73bee82f460dd8f2e9eb4ba160858b4d132bee14d364",
+      "timestamp": "2026-11-28T15:37:33.489071+00:00",
+      "status": "active",
+      "payload": {
+        "goal": "twin primes",
+        "routes": [
+          "harman",
+          "dispersion",
+          "dichotomy"
+        ]
+      }
+    },
+    {
+      "id": "hypothesis:50b412fe04e0ff6e",
+      "node_type": "hypothesis",
+      "fingerprint": "50b412fe04e0ff6e16e759bc4edcc67f52c80c99dc564f2d14fd9829fe1d18a1",
+      "timestamp": "2026-11-28T15:37:33.498584+00:00",
+      "status": "failed",
+      "payload": {
+        "route": "harman",
+        "chen_target": "chen_P2_baseline_BV",
+        "twin_target": "twin_primes_naive_BV",
+        "chen_net_lower_bound": 2.6620086009783606,
+        "twin_net_lower_bound": -3.6244668433371476
+      }
+    },
+    {
+      "id": "obstruction:d2fdc8786040b798",
+      "node_type": "obstruction",
+      "fingerprint": "d2fdc8786040b79821ad8405eee0af765c9c7e38d66b6e2861b6e69d8d1f35c5",
+      "timestamp": "2026-11-28T15:37:33.498584+00:00",
+      "status": "recorded",
+      "payload": {
+        "route": "harman",
+        "claim_name": "twin_primes_naive_BV",
+        "category": "harman_buchstab_deficit",
+        "net_lower_bound": -3.6244668433371476,
+        "deficit_to_zero": 3.6244668433371476,
+        "diagnostics": [
+          "Initial linear sieve S(A, x^0.1000) with theta=0.5000: s=5.0000, f(s)=0.998242, main_term_density=5.604723.",
+          "BUCHSTAB DEFICIT: net_lower_bound=-3.624467, deficit_to_zero=3.624467."
+        ]
+      }
+    },
+    {
+      "id": "hypothesis:91684ec924e6608b",
+      "node_type": "hypothesis",
+      "fingerprint": "91684ec924e6608b77fe9943304eb264e1727858bc06f602b2a846a46255c7c4",
+      "timestamp": "2026-11-28T15:37:33.516098+00:00",
+      "status": "accepted",
+      "payload": {
+        "route": "dispersion",
+        "regimes_evaluated": [
+          "BFI_bilinear",
+          "Polymath8a_TypeI_II_III",
+          "Maynard_trilinear_AP"
+        ],
+        "best_regime": "Maynard_trilinear_AP",
+        "best_optimal_theta": 0.6
+      }
+    },
+    {
+      "id": "obstruction:b6607d747a707f54",
+      "node_type": "obstruction",
+      "fingerprint": "b6607d747a707f54de164cc59532182328afbc01af8925e85160bfd3f8730622",
+      "timestamp": "2026-11-28T15:37:33.516098+00:00",
+      "status": "recorded",
+      "payload": {
+        "route": "dispersion",
+        "category": "dispersion_theta_ceiling",
+        "best_regime": "Maynard_trilinear_AP",
+        "best_optimal_theta": 0.6,
+        "gap_to_eh": 0.4
+      }
+    },
+    {
+      "id": "hypothesis:303f6bf80be139ac",
+      "node_type": "hypothesis",
+      "fingerprint": "303f6bf80be139acbe7a45f5676b0db5afd6af3d83f110189ebb77b32da318a1",
+      "timestamp": "2026-11-28T15:37:33.523594+00:00",
+      "status": "failed",
+      "payload": {
+        "route": "dichotomy",
+        "claim_name": "heath_brown_1983_vs_siegel_walfisz_gap",
+        "exhaustive": false,
+        "dichotomy_valid": false
+      }
+    },
+    {
+      "id": "obstruction:92eda69ae67b9b44",
+      "node_type": "obstruction",
+      "fingerprint": "92eda69ae67b9b448ddb01d9109e14f3ff5cd198458005b56431cec4856fcb31",
+      "timestamp": "2026-11-28T15:37:33.523594+00:00",
+      "status": "recorded",
+      "payload": {
+        "route": "dichotomy",
+        "claim_name": "heath_brown_1983_vs_siegel_walfisz_gap",
+        "category": "dichotomy_gap",
+        "gap_witness": {
+          "siegel_exp": 2.0,
+          "pretentious_dist": 0.0,
+          "theta_nonpret": 0.5,
+          "type_ii_width": 0.0
+        },
+        "diagnostics": [
+          "DICHOTOMY GAP DETECTED: domain is not covered by Case A union Case B; uncovered witness = {'siegel_exp': 2.0, 'pretentious_dist': 0.0, 'theta_nonpret': 0.5, 'type_ii_width': 0.0}.",
+          "CASE A SOUND: Case A guarantees siegel_exp >= 3.0 (satisfies Heath-Brown 1983 threshold).",
+          "CASE B FEASIBLE: non-pretentious hypotheses and conclusions are satisfiable; witness = {'siegel_exp': 0.0, 'pretentious_dist': 0.0, 'theta_nonpret': 0.75, 'type_ii_width': 0.5}."
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "goal:7bd37e1ee0ebbaa1",
+      "target": "hypothesis:50b412fe04e0ff6e",
+      "edge_type": "decomposed_to",
+      "timestamp": "2026-11-28T15:37:33.498584+00:00",
+      "metadata": {
+        "route": "harman"
+      }
+    },
+    {
+      "source": "hypothesis:50b412fe04e0ff6e",
+      "target": "obstruction:d2fdc8786040b798",
+      "edge_type": "blocked_by",
+      "timestamp": "2026-11-28T15:37:33.498584+00:00",
+      "metadata": {
+        "route": "harman"
+      }
+    },
+    {
+      "source": "goal:7bd37e1ee0ebbaa1",
+      "target": "hypothesis:91684ec924e6608b",
+      "edge_type": "decomposed_to",
+      "timestamp": "2026-11-28T15:37:33.516098+00:00",
+      "metadata": {
+        "route": "dispersion"
+      }
+    },
+    {
+      "source": "hypothesis:91684ec924e6608b",
+      "target": "obstruction:b6607d747a707f54",
+      "edge_type": "blocked_by",
+      "timestamp": "2026-11-28T15:37:33.516098+00:00",
+      "metadata": {
+        "route": "dispersion"
+      }
+    },
+    {
+      "source": "goal:7bd37e1ee0ebbaa1",
+      "target": "hypothesis:303f6bf80be139ac",
+      "edge_type": "decomposed_to",
+      "timestamp": "2026-11-28T15:37:33.523594+00:00",
+      "metadata": {
+        "route": "dichotomy"
+      }
+    },
+    {
+      "source": "hypothesis:303f6bf80be139ac",
+      "target": "obstruction:92eda69ae67b9b44",
+      "edge_type": "blocked_by",
+      "timestamp": "2026-11-28T15:37:33.523594+00:00",
+      "metadata": {
+        "route": "dichotomy"
+      }
+    }
+  ],
+  "failed_fingerprints": {},
+  "dead_ends_avoided": 0
+}

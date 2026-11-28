@@ -1,0 +1,29 @@
+[project]
+name = "hl1-harness"
+version = "0.1.0"
+description = "Phase 1 Verification Kernel for First Hardy-Littlewood (Prime k-Tuples) Research with Neon"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "sympy>=1.12",
+    "z3-solver>=4.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+hl1 = "hl1_harness.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hl1_harness"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>HL1 Certified Frontier Dashboard</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --blue: #58a6ff;
+    --green: #3fb950;
+    --amber: #f0883e;
+    --red: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+  }
+  h1 { margin: 0; font-size: 1.6rem; }
+  h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--text); }
+  .timestamp { color: var(--muted); font-size: 0.9rem; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .kpi-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-value { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: var(--blue); }
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+  .chart-svg { width: 100%; height: auto; display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+  code {
+    background: #0d1117;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85em;
+  }
+  .muted { color: var(--muted); text-align: center; padding: 20px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .badge-bv { background: rgba(63, 185, 80, 0.18); color: var(--green); }
+  .badge-eh { background: rgba(240, 136, 62, 0.18); color: var(--amber); }
+  .badge-below { background: rgba(88, 166, 255, 0.18); color: var(--blue); }
+  .badge-obs { background: rgba(248, 81, 73, 0.18); color: var(--red); }
+  .table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>HL1 Certified Frontier &amp; Obstruction Dashboard</h1>
+    <div class="timestamp">Generated: 2026-11-28T16:14:25.094423+00:00</div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Verified Witnesses</div><div class="kpi-value">8 / 8</div></div>
+    <div class="kpi"><div class="kpi-label">Best M_k</div><div class="kpi-value">16.000001</div></div>
+    <div class="kpi"><div class="kpi-label">Best BV Gap (M_k &gt; 4)</div><div class="kpi-value">2820</div></div>
+    <div class="kpi"><div class="kpi-label">Best EH Gap (M_k &gt; 2)</div><div class="kpi-value">12</div></div>
+    <div class="kpi"><div class="kpi-label">Recorded Obstructions</div><div class="kpi-value">6</div></div>
+  </section>
+
+  <section class="charts-grid">
+    <div class="card">
+      <h2>Certified M_k vs k Frontier</h2>
+      <svg viewBox="0 0 620 300" class="chart-svg" role="img" aria-label="M_k versus k frontier chart"><rect x="0" y="0" width="620" height="300" rx="8" fill="#0d1117"/><line x1="58" y1="256.0" x2="592" y2="256.0" stroke="#21262d" stroke-width="1"/><text x="50" y="260.0" text-anchor="end" fill="#8b949e" font-size="11">0.0</text><line x1="58" y1="209.6" x2="592" y2="209.6" stroke="#21262d" stroke-width="1"/><text x="50" y="213.6" text-anchor="end" fill="#8b949e" font-size="11">3.6</text><line x1="58" y1="163.2" x2="592" y2="163.2" stroke="#21262d" stroke-width="1"/><text x="50" y="167.2" text-anchor="end" fill="#8b949e" font-size="11">7.2</text><line x1="58" y1="116.8" x2="592" y2="116.8" stroke="#21262d" stroke-width="1"/><text x="50" y="120.8" text-anchor="end" fill="#8b949e" font-size="11">10.8</text><line x1="58" y1="70.4" x2="592" y2="70.4" stroke="#21262d" stroke-width="1"/><text x="50" y="74.4" text-anchor="end" fill="#8b949e" font-size="11">14.3</text><line x1="58" y1="24.0" x2="592" y2="24.0" stroke="#21262d" stroke-width="1"/><text x="50" y="28.0" text-anchor="end" fill="#8b949e" font-size="11">17.9</text><line x1="58" y1="24" x2="58" y2="256" stroke="#30363d" stroke-width="1.5"/><line x1="58" y1="256" x2="592" y2="256" stroke="#30363d" stroke-width="1.5"/><line x1="58" y1="230.1" x2="592" y2="230.1" stroke="#f0883e" stroke-width="1.5" stroke-dasharray="6,4"/><text x="588" y="225.1" text-anchor="end" fill="#f0883e" font-size="11" font-weight="600">EH threshold (y = 2)</text><line x1="58" y1="204.2" x2="592" y2="204.2" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="6,4"/><text x="588" y="199.2" text-anchor="end" fill="#3fb950" font-size="11" font-weight="600">BV threshold (y = 4)</text><polyline fill="none" stroke="#58a6ff" stroke-width="2" points="58.0,230.0 58.0,204.2 58.0,178.3 58.1,152.4 66.7,100.6 592.0,48.9"/><circle cx="58.0" cy="230.0" r="5" fill="#f0883e" stroke="#0d1117" stroke-width="1.5"><title>k=5 | M_k=2.005879 (high_precision) | id=1264a3c049929dc8</title></circle><text x="58.0" y="272" text-anchor="middle" fill="#8b949e" font-size="11">5</text><circle cx="58.0" cy="204.2" r="5" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"><title>k=385 | M_k=4.000764 (separable_product_chernoff) | id=162acbcdacd5f793</title></circle><text x="58.0" y="272" text-anchor="middle" fill="#8b949e" font-size="11">385</text><circle cx="58.0" cy="178.3" r="5" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"><title>k=3560 | M_k=6.000215 (separable_product_chernoff) | id=89880b91d5dd6954</title></circle><text x="58.0" y="272" text-anchor="middle" fill="#8b949e" font-size="11">3560</text><circle cx="58.1" cy="152.4" r="5" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"><title>k=29158 | M_k=8.000016 (separable_product_chernoff) | id=ec26ca5543c6007b</title></circle><text x="58.1" y="272" text-anchor="middle" fill="#8b949e" font-size="11">29158</text><circle cx="66.7" cy="100.6" r="5" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"><title>k=1772604 | M_k=12.000001 (separable_product_chernoff) | id=d48ecc2920aad675</title></circle><text x="66.7" y="272" text-anchor="middle" fill="#8b949e" font-size="11">1772604</text><circle cx="592.0" cy="48.9" r="5" fill="#3fb950" stroke="#0d1117" stroke-width="1.5"><title>k=109257179 | M_k=16.000001 (separable_product_chernoff) | id=170a28ccaceab989</title></circle><text x="592.0" y="272" text-anchor="middle" fill="#8b949e" font-size="11">109257179</text><text x="325.0" y="292" text-anchor="middle" fill="#c9d1d9" font-size="12">Tuple size k</text><text x="16" y="140.0" text-anchor="middle" fill="#c9d1d9" font-size="12" transform="rotate(-90 16 140.0)">Best M_k</text></svg>
+    </div>
+    <div class="card">
+      <h2>Obstruction Taxonomy</h2>
+      <svg viewBox="0 0 620 160" class="chart-svg" role="img" aria-label="Obstruction taxonomy bar chart"><rect x="0" y="0" width="620" height="160" rx="8" fill="#0d1117"/><text x="170" y="38" text-anchor="end" fill="#c9d1d9" font-size="12">harman_buchstab_deficit</text><rect x="180" y="25" width="384.0" height="18" rx="4" fill="#f85149" opacity="0.85"><title>harman_buchstab_deficit: 3</title></rect><text x="572.0" y="38" fill="#e6edf3" font-size="12" font-weight="600">3</text><text x="170" y="72" text-anchor="end" fill="#c9d1d9" font-size="12">dichotomy_gap</text><rect x="180" y="59" width="256.0" height="18" rx="4" fill="#f85149" opacity="0.85"><title>dichotomy_gap: 2</title></rect><text x="444.0" y="72" fill="#e6edf3" font-size="12" font-weight="600">2</text><text x="170" y="106" text-anchor="end" fill="#c9d1d9" font-size="12">parity_blind_weight</text><rect x="180" y="93" width="128.0" height="18" rx="4" fill="#f85149" opacity="0.85"><title>parity_blind_weight: 1</title></rect><text x="316.0" y="106" fill="#e6edf3" font-size="12" font-weight="600">1</text></svg>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Certified Witness Frontier</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>k</th>
+            <th>Best M_k</th>
+            <th>Exact M_k</th>
+            <th>Ansatz</th>
+            <th>Diameter H(k)</th>
+            <th>BV Gap</th>
+            <th>EH Gap</th>
+            <th>Threshold</th>
+            <th>Witness ID</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>5</td><td><strong>2.005879</strong></td><td><code>3796314771752660027565631355815981621673165395667757488603022089709353377566608377707647659621342363152170937948180092473/1892593755021182152721854784347057623973358843102094943811697440261099864433917605599296386098395382866395777882183040669</code></td><td><code>high_precision</code></td><td>12</td><td>&mdash;</td><td>12</td><td><span class="badge badge-eh">EH only</span></td><td><code>1264a3c049929dc8</code></td></tr>
+<tr><td>385</td><td><strong>4.000764</strong></td><td><code>4000763727/1000000000</code></td><td><code>separable_product_chernoff</code></td><td>2820</td><td>2820</td><td>2820</td><td><span class="badge badge-bv">BV &amp; EH</span></td><td><code>162acbcdacd5f793</code></td></tr>
+<tr><td>3560</td><td><strong>6.000215</strong></td><td><code>3000107353/500000000</code></td><td><code>separable_product_chernoff</code></td><td>34930</td><td>34930</td><td>34930</td><td><span class="badge badge-bv">BV &amp; EH</span></td><td><code>89880b91d5dd6954</code></td></tr>
+<tr><td>29158</td><td><strong>8.000016</strong></td><td><code>8000016149/1000000000</code></td><td><code>separable_product_chernoff</code></td><td>351166</td><td>351166</td><td>351166</td><td><span class="badge badge-bv">BV &amp; EH</span></td><td><code>ec26ca5543c6007b</code></td></tr>
+<tr><td>1772604</td><td><strong>12.000001</strong></td><td><code>480000033/40000000</code></td><td><code>separable_product_chernoff</code></td><td>29050680</td><td>29050680</td><td>29050680</td><td><span class="badge badge-bv">BV &amp; EH</span></td><td><code>d48ecc2920aad675</code></td></tr>
+<tr><td>109257179</td><td><strong>16.000001</strong></td><td><code>3200000111/200000000</code></td><td><code>separable_product_chernoff</code></td><td>2398660268</td><td>2398660268</td><td>2398660268</td><td><span class="badge badge-bv">BV &amp; EH</span></td><td><code>170a28ccaceab989</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Recent Obstructions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Claim</th>
+            <th>Category</th>
+            <th>Obstruction</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>2026-11-28T15:37:33.520594+00:00</code></td><td><code>heath_brown_1983_vs_siegel_walfisz_gap</code></td><td><span class="badge badge-obs">dichotomy_gap</span></td><td>DICHOTOMY GAP DETECTED: domain is not covered by Case A union Case B; uncovered witness = {&#x27;siegel_exp&#x27;: 2.0, &#x27;pretentious_dist&#x27;: 0.0, &#x27;theta_nonpret&#x27;: 0.5, &#x27;type_ii_width&#x27;: 0.0}. | CASE A SOUND: Case A guarantees siegel_exp &gt;= 3.0 (satisfies Heath-Brown 1983 threshold). | CASE B FEASIBLE: non-pretentious hypotheses and conclusions are satisfiable; witness = {&#x27;siegel_exp&#x27;: 0.0, &#x27;pretentious_dist&#x27;: 0.0, &#x27;theta_nonpret&#x27;: 0.75, &#x27;type_ii_width&#x27;: 0.5}.</td></tr>
+<tr><td><code>2026-11-28T15:37:33.495079+00:00</code></td><td><code>twin_primes_naive_BV</code></td><td><span class="badge badge-obs">harman_buchstab_deficit</span></td><td>Initial linear sieve S(A, x^0.1000) with theta=0.5000: s=5.0000, f(s)=0.998242, main_term_density=5.604723. | BUCHSTAB DEFICIT: net_lower_bound=-3.624467, deficit_to_zero=3.624467.</td></tr>
+<tr><td><code>2026-11-28T15:36:41.191660+00:00</code></td><td><code>twin_primes_type_ii_0.200_0.400</code></td><td><span class="badge badge-obs">harman_buchstab_deficit</span></td><td>Initial linear sieve S(A, x^0.1000) with theta=0.5000: s=5.0000, f(s)=0.998242, main_term_density=5.604723. | BUCHSTAB DEFICIT: net_lower_bound=-2.222660, deficit_to_zero=2.222660.</td></tr>
+<tr><td><code>2026-11-28T15:36:40.142287+00:00</code></td><td><code>twin_primes_naive_BV</code></td><td><span class="badge badge-obs">harman_buchstab_deficit</span></td><td>Initial linear sieve S(A, x^0.1000) with theta=0.5000: s=5.0000, f(s)=0.998242, main_term_density=5.604723. | BUCHSTAB DEFICIT: net_lower_bound=-3.624467, deficit_to_zero=3.624467.</td></tr>
+<tr><td><code>2026-11-28T15:36:24.085328+00:00</code></td><td><code>heath_brown_1983_vs_siegel_walfisz_gap</code></td><td><span class="badge badge-obs">dichotomy_gap</span></td><td>DICHOTOMY GAP DETECTED: domain is not covered by Case A union Case B; uncovered witness = {&#x27;siegel_exp&#x27;: 2.0, &#x27;pretentious_dist&#x27;: 0.0, &#x27;theta_nonpret&#x27;: 0.5, &#x27;type_ii_width&#x27;: 0.0}. | CASE A SOUND: Case A guarantees siegel_exp &gt;= 3.0 (satisfies Heath-Brown 1983 threshold). | CASE B FEASIBLE: non-pretentious hypotheses and conclusions are satisfiable; witness = {&#x27;siegel_exp&#x27;: 0.0, &#x27;pretentious_dist&#x27;: 0.0, &#x27;theta_nonpret&#x27;: 0.75, &#x27;type_ii_width&#x27;: 0.5}.</td></tr>
+<tr><td><code>2026-11-28T14:08:55.394486+00:00</code></td><td><code>parity_selberg_linear_sieve_[0, 2]</code></td><td><span class="badge badge-obs">parity_blind_weight</span></td><td>PARITY-BLIND WEIGHT: normalized even/odd rough enrichment = 1.0007 (raw=0.7371, baseline=0.7365, within 0.25 of 1.0). The weight &#x27;selberg_linear_sieve&#x27; cannot distinguish zero-prime even-Omega composites from odd-Omega numbers.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+</body>
+</html>

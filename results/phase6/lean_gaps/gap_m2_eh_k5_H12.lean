@@ -1,0 +1,35 @@
+-- Auto-generated HL1 Harness Lean 4 Certificate (witness_bundle)
+-- Witness ID: 1264a3c049929dc8 (sha256: 1264a3c049929dc8d063d363f3996035e945d6f0e59df9f7e144e34778919ca5)
+-- k = 5, ansatz = high_precision, M_k = 3796314771752660027565631355815981621673165395667757488603022089709353377566608377707647659621342363152170937948180092473/1892593755021182152721854784347057623973358843102094943811697440261099864433917605599296386098395382866395777882183040669 (~ 2.00587937)
+-- Certified threshold: custom (M_k > 2)
+
+namespace HL1
+
+def p_I : Int := 270370536431597450388836397763865374853336977586013563401671062894442837776273943657042340871199340409485111126026148667
+def q_I : Int := 709389241348320668586997092802784990008687795094170336298608559758679142628242769897722916464613453533759723675158602629216000
+def p_J : Int := 591971740488485892338317691535316017725427318831710196258072990754616151187682578778675761674932537525677676274470621
+def q_J : Int := 774321641889637405287537759179712292228413311345578099811361284626657414376687882314682740566395473995995332251069736224000
+def threshold_num : Int := 2
+def threshold_den : Int := 1
+
+theorem witness_1264a3c049929dc8_k5_sieve_threshold :
+    p_I > 0 ∧ q_I > 0 ∧ q_J > 0 ∧ threshold_den > 0 ∧
+    p_J * q_I * threshold_den > threshold_num * p_I * q_J := by
+  decide
+
+def avoidedResidueOk (H : List Int) (p r : Int) : Bool :=
+  decide (1 < p) && decide (0 <= r) && decide (r < p) &&
+    H.all (fun h => Int.emod h p != r)
+
+def allAvoidedOk (H : List Int) (witnesses : List (Int × Int)) : Bool :=
+  witnesses.all (fun pr => avoidedResidueOk H pr.1 pr.2)
+
+def H_tuple : List Int := [0, 4, 6, 10, 12]
+
+def avoided_witnesses : List (Int × Int) := [(2, 1), (3, 2), (5, 3)]
+
+theorem witness_1264a3c049929dc8_k5_admissible_tuple :
+    allAvoidedOk H_tuple avoided_witnesses = true := by
+  decide
+
+end HL1
