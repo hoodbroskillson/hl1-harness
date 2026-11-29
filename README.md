@@ -1,18 +1,22 @@
 # First Hardy–Littlewood Verification Harness (`hl1-harness`)
 
+[![Verify](https://github.com/hoodbroskillson/hl1-harness/actions/workflows/verify.yml/badge.svg)](https://github.com/hoodbroskillson/hl1-harness/actions/workflows/verify.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Verification kernel, evolutionary sieve/tuple search engine, and outward-rounded interval-arithmetic certifier for **First Hardy–Littlewood** and **bounded gaps between primes** research.
 
-> **Highlighted Computer-Verified Results (Phase 8):** Using classical Bombieri–Vinogradov ($\theta = 1/2$), Maynard (2015) Theorem 4.1, outward-rounded `mpmath.iv` interval arithmetic (192-layer layer-cake Chernoff bound on $g(t) = e^{-Bt}(1+At)^{-\beta}$), and a deterministically verified multi-offset Sutherland admissible tuple, this repo certifies:
+> **Highlighted Computer-Verified Results (Phase 9):** Using classical Bombieri–Vinogradov ($\theta = 1/2$), Maynard (2015) Theorem 4.1, outward-rounded `mpmath.iv` interval arithmetic (Tilted Berry–Esseen / Layer-Cake Chernoff + denominator tightening), and deterministically verified multi-offset Sutherland admissible tuples, this repo certifies:
 >
-> - **$H_2 = \liminf_{n \to \infty} (p_{n+2} - p_n) \le 168{,}828$** ($k = 15{,}707$, $M_{15707} \ge 8.000021 > 8$; **−57.6%** vs. Polymath8b's `398,130` and Stadlmann's `396,506`) — [results/phase8/h2_pushed_certificate.md](results/phase8/h2_pushed_certificate.md)
-> - **$H_3 = \liminf_{n \to \infty} (p_{n+3} - p_n) \le 22{,}609{,}392$** ($k = 1{,}400{,}571$, $M_k \ge 12.000003 > 12$) — [results/phase8/h3_h4_certificates.md](results/phase8/h3_h4_certificates.md)
-> - **$H_4 = \liminf_{n \to \infty} (p_{n+4} - p_n) \le 1{,}784{,}395{,}719$** ($k = 82{,}382{,}813$, $M_k \ge 16.000106 > 16$) — [results/phase8/h3_h4_certificates.md](results/phase8/h3_h4_certificates.md)
-> - **Primes in Short Intervals** (Z3 + Harman reproducing Baker–Harman–Pintz $\theta = 0.525$) — [results/phase8/short_intervals_report.md](results/phase8/short_intervals_report.md)
-> - **Goldbach Exceptional Set** (Z3 Pintz $\Delta = 0.72$ + exact FFT Circle Method) — [results/phase8/goldbach_exceptional_report.md](results/phase8/goldbach_exceptional_report.md)
+> - **$H_2 = \liminf_{n \to \infty} (p_{n+2} - p_n) \le 142{,}464$** ($k = 13{,}451$, $M_{13451} \ge 8.00001278 > 8$; **−64.2%** vs. Polymath8b's `398,130` and Stadlmann's `396,506`) — [results/phase9/h2_denom_tight_certificate.md](results/phase9/h2_denom_tight_certificate.md)
+> - **$H_3 = \liminf_{n \to \infty} (p_{n+3} - p_n) \le 14{,}471{,}560$** ($k = 921{,}594$, $M_k \ge 12.000050 > 12$) — [results/phase9/h3_h4_h5_layercake_certificates.md](results/phase9/h3_h4_h5_layercake_certificates.md)
+> - **$H_4 = \liminf_{n \to \infty} (p_{n+4} - p_n) \le 1{,}114{,}898{,}332$** ($k = 52{,}609{,}988$, $M_k \ge 16.000030 > 16$) — [results/phase9/h3_h4_h5_layercake_certificates.md](results/phase9/h3_h4_h5_layercake_certificates.md)
+> - **$H_5 = \liminf_{n \to \infty} (p_{n+5} - p_n) \le 75{,}546{,}722{,}243$** ($k = 2{,}975{,}397{,}587$, $M_k \ge 20.000023 > 20$) — [results/phase9/h3_h4_h5_layercake_certificates.md](results/phase9/h3_h4_h5_layercake_certificates.md)
+> - **Conditional EH Frontier:** $H_2 \le 1{,}452$, $H_3 \le 17{,}146$, $H_4 \le 168{,}828$, $H_5 \le 1{,}645{,}652$ — [results/phase9/eh_geh_frontier_report.md](results/phase9/eh_geh_frontier_report.md)
+> - **3D Harman Trees, Short Intervals (BHP `0.525`), Goldbach Exceptional Set (Pintz `0.72`), & arXiv Paper** — [paper/main.tex](paper/main.tex), [results/phase9/harman_3d_report.md](results/phase9/harman_3d_report.md), [results/phase8/short_intervals_report.md](results/phase8/short_intervals_report.md), [results/phase8/goldbach_exceptional_report.md](results/phase8/goldbach_exceptional_report.md)
 >
-> Reproduce all Phase 8 certificates in ~15 seconds with:
+> Reproduce all Phase 9 certificates with:
 > ```bash
-> uv run pytest tests/test_phase8_h2_push.py tests/test_phase8_h3_h4.py tests/test_phase8_short_intervals.py tests/test_phase8_goldbach.py -v
+> uv run pytest tests/test_phase9_denom_h2.py tests/test_phase9_h3_h4_h5.py tests/test_phase9_eh_geh.py tests/test_phase9_harman_3d.py tests/test_phase9_paper_and_ci.py -v
 > ```
 
 ## Components

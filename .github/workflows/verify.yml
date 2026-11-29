@@ -1,0 +1,71 @@
+name: Verify HL1 Certificates
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  python-verify:
+    name: Python, mpmath.iv & Z3 Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Run full pytest verification suite
+        run: uv run pytest -v
+
+  lean4-verify:
+    name: Lean 4 Formal Certificate Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Lean 4 via elan
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:stable
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Check Lean 4 version
+        run: lean --version
+
+      - name: Compile all standalone Lean 4 certificates
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          for f in results/phase6/lean_tuples/*.lean results/phase6/lean_gaps/*.lean; do
+            echo "Verifying $f ..."
+            lean "$f"
+            count=$((count + 1))
+          done
+          echo "Successfully verified $count Lean 4 certificate files."
+          test "$count" -gt 0
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Run Lean 4 integration tests (with real lean binary)
+        run: uv run pytest tests/test_phase5_lean.py -v
