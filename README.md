@@ -7,18 +7,20 @@ Verification kernel, evolutionary sieve/tuple search engine, and outward-rounded
 
 **Three primes within 30,634.** An enlarged-simplex sieve witness at $k=3{,}409$ clears the threshold of 8 using classical Bombieri–Vinogradov. The standalone Arb checker verifies the sieve bound and the admissibility of the tuple. [Certificate, proof, and reproduction command](results/classical-bv-30634/README.md)
 
-> **Highlighted Computer-Verified Results (Phase 9):** Using classical Bombieri–Vinogradov ($\theta = 1/2$), Maynard (2015) Theorem 4.1, outward-rounded `mpmath.iv` interval arithmetic (Tilted Berry–Esseen / Layer-Cake Chernoff + denominator tightening), and deterministically verified multi-offset Sutherland admissible tuples, this repo certifies:
+> **Highlighted Computer-Verified Results (Phase 12 — Classical Bombieri–Vinogradov $\theta < 1/2$):**
+> Using Polymath8b Theorem 26(i) ($\varepsilon$-enlarged simplex), 2D $(\max t_i, \sum t_i)$ periodized-DFT outward-rounded enclosures (`flint.arb` / `mpmath.iv`), exact rational primal/dual LP certification, and zero-Mathlib Core Lean 4 proofs verified in CI:
 >
-> - **$H_2 = \liminf_{n \to \infty} (p_{n+2} - p_n) \le 142{,}464$** ($k = 13{,}451$, $M_{13451} \ge 8.00001278 > 8$; **−64.2%** vs. Polymath8b's `398,130` and Stadlmann's `396,506`) — [results/phase9/h2_denom_tight_certificate.md](results/phase9/h2_denom_tight_certificate.md)
-> - **$H_3 = \liminf_{n \to \infty} (p_{n+3} - p_n) \le 14{,}471{,}560$** ($k = 921{,}594$, $M_k \ge 12.000050 > 12$) — [results/phase9/h3_h4_h5_layercake_certificates.md](results/phase9/h3_h4_h5_layercake_certificates.md)
-> - **$H_4 = \liminf_{n \to \infty} (p_{n+4} - p_n) \le 1{,}114{,}898{,}332$** ($k = 52{,}609{,}988$, $M_k \ge 16.000030 > 16$) — [results/phase9/h3_h4_h5_layercake_certificates.md](results/phase9/h3_h4_h5_layercake_certificates.md)
-> - **$H_5 = \liminf_{n \to \infty} (p_{n+5} - p_n) \le 75{,}546{,}722{,}243$** ($k = 2{,}975{,}397{,}587$, $M_k \ge 20.000023 > 20$) — [results/phase9/h3_h4_h5_layercake_certificates.md](results/phase9/h3_h4_h5_layercake_certificates.md)
-> - **Conditional EH Frontier:** $H_2 \le 1{,}452$, $H_3 \le 17{,}146$, $H_4 \le 168{,}828$, $H_5 \le 1{,}645{,}652$ — [results/phase9/eh_geh_frontier_report.md](results/phase9/eh_geh_frontier_report.md)
-> - **3D Harman Trees, Short Intervals (BHP `0.525`), Goldbach Exceptional Set (Pintz `0.72`), & arXiv Paper** — [paper/main.tex](paper/main.tex), [results/phase9/harman_3d_report.md](results/phase9/harman_3d_report.md), [results/phase8/short_intervals_report.md](results/phase8/short_intervals_report.md), [results/phase8/goldbach_exceptional_report.md](results/phase8/goldbach_exceptional_report.md)
+> - **$H_2 = \liminf_{n \to \infty} (p_{n+2} - p_n) \le 30{,}634$** ($k = 3{,}409$, $M_{3409,\varepsilon} \ge 8.0000705745 > 8$, FLINT/Arb + Core Lean 4 tuple admissibility) — [results/classical-bv-30634/README.md](results/classical-bv-30634/README.md), [results/phase12/lean_3409/admissible_k3409_d30634.lean](results/phase12/lean_3409/admissible_k3409_d30634.lean)
+> - **$H_3 = \liminf_{n \to \infty} (p_{n+3} - p_n) \le 2{,}794{,}858$** ($k = 198{,}500$, $M_{k,\varepsilon} \ge 12.000992 > 12$; **5.18× smaller** than Phase 9's `14,471,560`) — [results/phase12/arb_h3_h4_h5_certificates.md](results/phase12/arb_h3_h4_h5_certificates.md)
+> - **$H_4 = \liminf_{n \to \infty} (p_{n+4} - p_n) \le 218{,}198{,}956$** ($k = 11{,}150{,}000$, $M_{k,\varepsilon} \ge 16.001460 > 16$; **5.11× smaller** than Phase 9's `1,114,898,332`) — [results/phase12/arb_h3_h4_h5_certificates.md](results/phase12/arb_h3_h4_h5_certificates.md)
+> - **$H_5 = \liminf_{n \to \infty} (p_{n+5} - p_n) \le 14{,}732{,}257{,}215$** ($k = 620{,}000{,}000$, $M_{k,\varepsilon} \ge 20.001219 > 20$; **5.13× smaller** than Phase 9's `75,546,722,243`) — [results/phase12/arb_h3_h4_h5_certificates.md](results/phase12/arb_h3_h4_h5_certificates.md)
+> - **Interval & Exact-Rational-Dual 4D Harman LP:** Certified positive net density for short-interval primes (`BHP 0.525`, `Bourgain_2017+kim_sarnak/selberg`) and Chen $p+2=P_2$, plus exact rational dual certification of the Twin Primes parity-barrier upper bound (`net_hi < 0`) + Core Lean 4 inductive LP weak duality — [results/phase12/certified_harman_lp_report.md](results/phase12/certified_harman_lp_report.md), [results/phase12/lean_3409/lp_dual_certificate.lean](results/phase12/lean_3409/lp_dual_certificate.lean)
+> - **Conditional EH Frontier & arXiv Preprint:** $H_2 \le 1{,}452$, $H_3 \le 17{,}146$, $H_4 \le 168{,}828$, $H_5 \le 1{,}645{,}652$ — [paper/main.tex](paper/main.tex), [results/phase9/eh_geh_frontier_report.md](results/phase9/eh_geh_frontier_report.md)
 >
-> Reproduce all Phase 9 certificates with:
+> Reproduce the flagship FLINT/Arb certificate and full Phase 12 suite with:
 > ```bash
-> uv run pytest tests/test_phase9_denom_h2.py tests/test_phase9_h3_h4_h5.py tests/test_phase9_eh_geh.py tests/test_phase9_harman_3d.py tests/test_phase9_paper_and_ci.py -v
+> uv run --no-project --with python-flint==0.8.0 python results/classical-bv-30634/certificate.py
+> uv run pytest -k "phase12" -v
 > ```
 
 ## Components

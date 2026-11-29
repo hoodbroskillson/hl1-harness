@@ -1,4 +1,4 @@
-"""Tests for Phase 9 Workstream 4: arXiv LaTeX Paper and GitHub Actions CI."""
+"""Tests for Phase 9/12 arXiv LaTeX Paper and GitHub Actions CI."""
 
 from __future__ import annotations
 
@@ -52,65 +52,87 @@ def test_paper_exists_and_has_balanced_environments() -> None:
 def test_paper_contains_certified_bounds_and_benchmarks() -> None:
     tex = PAPER_PATH.read_text(encoding="utf-8")
 
-    # Title & packages
-    assert (
-        "Computer-Verified Explicit Bounds for Multi-Prime Gaps via Layer-Cake "
-        "Chernoff Inequalities and Sutherland Sieving"
-    ) in tex
+    # Standard LaTeX packages
     for pkg in ("amsmath", "amssymb", "amsthm", "booktabs", "hyperref"):
         assert pkg in tex, f"Expected standard package {pkg} in paper/main.tex"
 
-    # Key certified bounds & tuple sizes
+    # Flagship classical-BV bound, barrier, and Phase 9 certified multi-prime records
     for token in (
-        "168{,}828",
-        "15{,}707",
-        "22{,}609{,}392",
-        "1{,}400{,}571",
-        "1{,}784{,}395{,}719",
-        "82{,}382{,}813",
+        "30{,}634",
+        "3{,}409",
+        "8.0000705745",
+        "9/2048",
+        "20{,}232",
+        "2{,}973",
+        "19{,}844",
+        "142{,}464",
+        "13{,}451",
+        "8.0000127853",
+        "14{,}471{,}560",
+        "921{,}594",
+        "12.000050",
+        "1{,}114{,}898{,}332",
+        "52{,}609{,}988",
+        "16.000030",
+        "75{,}546{,}722{,}243",
+        "2{,}975{,}397{,}587",
+        "20.000023",
     ):
         assert token in tex, f"Missing certified bound/k token {token!r} in paper/main.tex"
 
-    # Literature benchmarks
+    # Conditional Elliott-Halberstam frontier
+    for eh_token in ("1{,}452", "17{,}146", "168{,}828", "1{,}645{,}652"):
+        assert eh_token in tex, f"Missing EH frontier token {eh_token!r} in paper/main.tex"
+
+    # Literature benchmarks & Shevtsova constant
     assert "398{,}130" in tex
     assert "396{,}506" in tex
+    assert "0.4748" in tex
 
-    # Reproducibility URL and pytest commands
+    # Reproducibility URL and commands
     assert "https://github.com/hoodbroskillson/hl1-harness" in tex
+    assert "uv run --no-project --with python-flint==0.8.0 python results/classical-bv-30634/certificate.py" in tex
     assert "uv run pytest" in tex
 
 
-def test_paper_contains_exact_rational_parameters_for_h2_h3_h4() -> None:
+def test_paper_contains_exact_parameters_for_h2_h3_h4_h5() -> None:
     tex = PAPER_PATH.read_text(encoding="utf-8")
 
-    # Exact rational parameters matching results/phase8/h2_pushed_certificate.md
+    # Phase 9 certified H_2 (k=13,451) parameters
     h2_params = [
-        "85513491 / 625",
-        "461026999 / 20000000",
-        "4929875029 / 5000000000",
-        "603394487 / 5000000000",
-        "8.000021028468199",
+        "125956.1651",
+        "21.53631676",
+        "0.972824811",
+        "0.1017380149",
+        "8.0000127853",
     ]
-    # Exact rational parameters matching results/phase8/h3_h4_certificates.md
+    # Phase 9 certified H_3 (k=921,594) parameters
     h3_params = [
-        "343872901 / 20",
-        "866016321 / 20000000",
-        "499340327 / 500000000",
-        "2579774141 / 100000000000",
-        "7725711953 / 100000000",
-        "12.00000315585268",
+        "293473536 / 25",
+        "3536916927 / 10^8",
+        "497277751 / 5 \\cdot 10^8",
+        "8048260807 / 10^{11}",
+        "12.0000501586",
     ]
+    # Phase 9 certified H_4 (k=52,609,988) parameters
     h4_params = [
-        "1342049591",
-        "6091196537 / 100000000",
-        "9993250747 / 10000000000",
-        "374593067 / 20000000000",
-        "218281557 / 2000000",
-        "16.00010628259314",
+        "4364192424 / 5",
+        "4858379473 / 10^8",
+        "9976381237 / 10^{10}",
+        "36797509 / 625000000",
+        "16.0000305881",
+    ]
+    # Phase 9 certified H_5 (k=2,975,397,587) parameters
+    h5_params = [
+        "61090642050",
+        "802308531 / 12500000",
+        "4992844097 / 5 \\cdot 10^9",
+        "145771049 / 3125000000",
+        "20.0000239742",
     ]
 
-    for param in h2_params + h3_params + h4_params:
-        assert param in tex, f"Missing exact rational parameter / certified bound {param!r} in paper/main.tex"
+    for param in h2_params + h3_params + h4_params + h5_params:
+        assert param in tex, f"Missing certified parameter / bound {param!r} in paper/main.tex"
 
 
 def test_paper_contains_layer_cake_proof_structure() -> None:
@@ -118,8 +140,19 @@ def test_paper_contains_layer_cake_proof_structure() -> None:
     assert "\\begin{lemma}[Pointwise Layer-Cake Monotonicity]" in tex
     assert "\\begin{lemma}[Exact Closed-Form Convex-Secant and Midpoint-Tangent Enclosures]" in tex
     assert "\\begin{theorem}[Summation-by-Parts Layer-Cake Chernoff Lower Bound]" in tex
+    assert "\\begin{theorem}[Denominator-Tightened and Tilted Berry--Esseen Enclosures]" in tex
     assert "mpmath.iv" in tex
     assert "verify\\_admissible\\_large\\_k" in tex
+
+    # Formal verification & infrastructure coverage
+    for infra_token in (
+        "summation\\_by\\_parts\\_eq",
+        "sbp\\_nonneg",
+        "diffSum\\_nonneg",
+        "HiGHS",
+        "Selberg parity barrier",
+    ):
+        assert infra_token in tex, f"Missing infrastructure token {infra_token!r} in paper/main.tex"
 
 
 # ---------------------------------------------------------------------------

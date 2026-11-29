@@ -51,12 +51,20 @@ and let S_n = sum_{i=1}^n X_i.
    upper bound:
        D_{rho, hi} = a_1 * P_hi(1) + sum_{l=1}^{L-1} (a_{l+1} - a_l) * P_hi(1 - v_l).
 
-3. **Smooth-Moduli Level-of-Distribution Thresholds**:
-   Under level of distribution theta (e.g. Stadlmann 2023 unconditional smooth moduli
-   theta = 21/40 = 0.525, arXiv:2309.00425), an admissible k-tuple yields infinitely many
-   m-tuples of primes (hence H_{m-1} <= diam(H)) whenever:
+3. **Smooth-Moduli Level-of-Distribution Thresholds & Soundness Caveat**:
+   Under an unrestricted level of distribution theta, an admissible k-tuple yields infinitely
+   many m-tuples of primes (hence H_{m-1} <= diam(H)) whenever:
        M_k(F) > 2 * (m - 1) / theta.
-   For m = 3 (H_2) and Stadlmann 2023 (theta = 21/40), the threshold is 160/21 ~= 7.619048.
+   - Classical Bombieri-Vinogradov (`BV`, theta = 1/2, threshold 8 for m = 3) applies
+     unconditionally to ALL moduli and therefore has ZERO smooth-support caveat when applied
+     to an unrestricted Maynard-Tao functional M_k(F).
+   - By contrast, Zhang (2014), Polymath8a (2014), and Stadlmann (2023, theta = 21/40 = 0.525,
+     arXiv:2309.00425) prove theta > 1/2 ONLY for varpi-smooth moduli. Applying the threshold
+     2*(m-1)/theta (= 160/21 ~= 7.619048 for m = 3) directly to an unrestricted Maynard-Tao
+     functional M_k(F) does NOT yield an unconditional full-moduli theorem unless the sieve
+     weights are restricted to smooth moduli (incurring a smooth-support efficiency loss).
+     Every certification output carries explicit `soundness_classification` and
+     `smooth_support_caveat` metadata so smooth-moduli results are never mislabeled.
 """
 
 from __future__ import annotations
@@ -111,10 +119,41 @@ class SmoothModuliRegime:
     unconditional: bool
     citation: str
     notes: str
+    requires_smooth_sieve_support: bool = False
 
     @property
     def theta_float(self) -> float:
         return float(self.theta)
+
+    @property
+    def soundness_classification(self) -> str:
+        """Classify the soundness of applying this regime's threshold to an unrestricted M_k(F)."""
+        if self.unconditional and not self.requires_smooth_sieve_support:
+            return "unconditional_classical_BV"
+        if self.unconditional and self.requires_smooth_sieve_support:
+            return "unconditional_requires_smooth_support_sieve"
+        if self.name == "EH":
+            return "conditional_EH"
+        return "conditional_unrestricted_level_of_distribution"
+
+    @property
+    def smooth_support_caveat(self) -> str | None:
+        """Explicit soundness caveat when theta > 1/2 holds only for smooth moduli.
+
+        Returns None for classical Bombieri-Vinogradov (`BV`, theta = 1/2, threshold 8)
+        and other regimes that do not restrict to smooth moduli.
+        """
+        if not self.requires_smooth_sieve_support:
+            return None
+        return (
+            f"Smooth-moduli soundness caveat ({self.name}, theta={self.theta}): "
+            "this level-of-distribution bound is proved unconditionally ONLY for "
+            "varpi-smooth moduli, not all moduli. Applying 2*(m-1)/theta directly to an "
+            "unrestricted Maynard-Tao sieve functional M_k(F) is NOT an unconditional "
+            "full-moduli theorem unless either (a) the sieve weights are restricted to "
+            "smooth moduli (incurring a smooth-support efficiency loss) or (b) an "
+            "unrestricted level-of-distribution hypothesis at theta is assumed."
+        )
 
     def threshold_fraction(self, m: int = 3) -> Fraction:
         """Exact Maynard-Tao threshold 2*(m - 1)/theta required for H_{m-1}."""
@@ -132,6 +171,9 @@ class SmoothModuliRegime:
             "theta": str(self.theta),
             "theta_float": self.theta_float,
             "unconditional": self.unconditional,
+            "requires_smooth_sieve_support": self.requires_smooth_sieve_support,
+            "soundness_classification": self.soundness_classification,
+            "smooth_support_caveat": self.smooth_support_caveat,
             "citation": self.citation,
             "notes": self.notes,
             "m": m,
@@ -146,21 +188,33 @@ SMOOTH_MODULI_REGIMES: dict[str, SmoothModuliRegime] = {
         theta=Fraction(1, 2),
         unconditional=True,
         citation="Bombieri (1965), Vinogradov (1965)",
-        notes="Classical Bombieri-Vinogradov theorem; threshold 4*(m-1) (= 8 for m=3).",
+        notes=(
+            "Classical Bombieri-Vinogradov theorem for ALL moduli; threshold 4*(m-1) "
+            "(= 8 for m=3). Zero smooth-support caveat."
+        ),
+        requires_smooth_sieve_support=False,
     ),
     "Zhang_2014": SmoothModuliRegime(
         name="Zhang_2014",
         theta=Fraction(293, 584),
         unconditional=True,
         citation="Zhang (2014), Annals of Mathematics 179(3), 1121-1174",
-        notes="First unconditional breakthrough beyond theta = 1/2 (1/2 + 1/584) for smooth moduli.",
+        notes=(
+            "First unconditional breakthrough beyond theta = 1/2 (1/2 + 1/584) for "
+            "varpi-smooth moduli only; requires smooth-support sieve weights."
+        ),
+        requires_smooth_sieve_support=True,
     ),
     "Polymath8a_2014": SmoothModuliRegime(
         name="Polymath8a_2014",
         theta=Fraction(157, 300),
         unconditional=True,
         citation="Polymath8a (2014), Algebra & Number Theory 8(9), 2067-2199",
-        notes="Optimized smooth-moduli exponent 1/2 + 7/300 = 157/300 (~0.523333).",
+        notes=(
+            "Optimized smooth-moduli exponent 1/2 + 7/300 = 157/300 (~0.523333) for "
+            "varpi-smooth moduli only; requires smooth-support sieve weights."
+        ),
+        requires_smooth_sieve_support=True,
     ),
     "Stadlmann_2023": SmoothModuliRegime(
         name="Stadlmann_2023",
@@ -168,16 +222,19 @@ SMOOTH_MODULI_REGIMES: dict[str, SmoothModuliRegime] = {
         unconditional=True,
         citation="Stadlmann (2023), arXiv:2309.00425",
         notes=(
-            "Unconditional smooth-moduli level of distribution theta = 0.525 = 21/40; "
-            "threshold 2*(m-1)/theta = 80*(m-1)/21 (= 160/21 ~= 7.619048 for m=3)."
+            "Unconditional smooth-moduli level of distribution theta = 0.525 = 21/40 "
+            "for varpi-smooth moduli only (requires smooth-support sieve weights); "
+            "nominal threshold 2*(m-1)/theta = 80*(m-1)/21 (= 160/21 ~= 7.619048 for m=3)."
         ),
+        requires_smooth_sieve_support=True,
     ),
     "EH": SmoothModuliRegime(
         name="EH",
         theta=Fraction(1, 1),
         unconditional=False,
         citation="Elliott-Halberstam Conjecture (1968)",
-        notes="Conjectural full level of distribution theta = 1; threshold 2*(m-1) (= 4 for m=3).",
+        notes="Conjectural full level of distribution theta = 1 for all moduli; threshold 2*(m-1) (= 4 for m=3).",
+        requires_smooth_sieve_support=False,
     ),
 }
 
@@ -188,6 +245,36 @@ def get_smooth_moduli_regime(name: str) -> SmoothModuliRegime:
         valid = ", ".join(SMOOTH_MODULI_REGIMES.keys())
         raise KeyError(f"Unknown smooth-moduli regime '{name}'. Valid regimes: {valid}")
     return SMOOTH_MODULI_REGIMES[name]
+
+
+def effective_smooth_threshold(
+    regime: str | SmoothModuliRegime,
+    m: int = 3,
+    smooth_loss_factor: Fraction | str | float = Fraction(1, 1),
+) -> Fraction:
+    """Compute the effective unrestricted-functional threshold accounting for smooth-support loss.
+
+    For classical Bombieri-Vinogradov (`BV`, theta = 1/2, threshold 8 for m = 3) and other
+    regimes with `requires_smooth_sieve_support=False`, there is ZERO smooth-support caveat
+    or efficiency loss, so this returns the exact base threshold `2*(m - 1)/theta` unchanged.
+
+    For smooth-moduli regimes (`Zhang_2014`, `Polymath8a_2014`, `Stadlmann_2023`), restricting
+    Maynard-Tao sieve weights to varpi-smooth moduli incurs a smooth-support efficiency factor
+    `smooth_loss_factor` in (0, 1] relative to the unrestricted functional M_k(F). Clearing the
+    smooth-moduli threshold therefore requires:
+        M_k(F) > (2 * (m - 1) / theta) / smooth_loss_factor.
+    For example, at Stadlmann's theta = 21/40 (base threshold 160/21), any smooth-support loss
+    exceeding 1/21 (~4.76%, i.e. smooth_loss_factor <= 20/21) raises the effective threshold
+    to >= 8, eliminating the advantage over classical BV.
+    """
+    reg = get_smooth_moduli_regime(regime) if isinstance(regime, str) else regime
+    loss_f = _to_fraction(smooth_loss_factor)
+    if loss_f <= 0 or loss_f > 1:
+        raise ValueError("smooth_loss_factor must lie in (0, 1].")
+    base = reg.threshold_fraction(m)
+    if not reg.requires_smooth_sieve_support:
+        return base
+    return base / loss_f
 
 
 # ---------------------------------------------------------------------------
@@ -478,6 +565,8 @@ class RadialSmoothCertResult:
     certified_above_threshold: bool
     elapsed_seconds: float
     diagnostics: list[str]
+    soundness_classification: str = "unconditional_classical_BV"
+    smooth_support_caveat: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -676,6 +765,8 @@ def certify_radial_tilted_iv(
                 certified_above_threshold=False,
                 elapsed_seconds=elapsed,
                 diagnostics=["Non-positive enclosure endpoint; increase n_lin or dps."],
+                soundness_classification=reg_obj.soundness_classification,
+                smooth_support_caveat=reg_obj.smooth_support_caveat,
             )
 
         gamma2_iv = base_mom["Z_iv"]
@@ -946,6 +1037,8 @@ def certify_radial_tilted_iv(
             f"PROVABLE LOWER BOUND: M_{k}(F) >= {_iv_endpoint_str(mk_lo_iv, upper=False, digits=14)} "
             f"({'>' if certified else '<='} {thresh_f} ~= {thresh_float:.6f}) in {elapsed:.3f}s.",
         ]
+        if reg_obj.smooth_support_caveat is not None:
+            diags.append(f"SOUNDNESS CAVEAT: {reg_obj.smooth_support_caveat}")
 
         return RadialSmoothCertResult(
             k=k,
@@ -984,6 +1077,8 @@ def certify_radial_tilted_iv(
             certified_above_threshold=certified,
             elapsed_seconds=elapsed,
             diagnostics=diags,
+            soundness_classification=reg_obj.soundness_classification,
+            smooth_support_caveat=reg_obj.smooth_support_caveat,
         )
     finally:
         iv.dps = old_dps
@@ -1491,6 +1586,8 @@ class RadialSmoothReport:
     improvement_vs_stadlmann_2023: int
     improvement_vs_phase9_bv: int
     elapsed_seconds: float
+    soundness_classification: str = "unconditional_classical_BV"
+    smooth_support_caveat: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1504,6 +1601,8 @@ class RadialSmoothReport:
             "admissible": self.admissible,
             "blocking_primes": self.blocking_primes,
             "tuple_strategy": self.tuple_strategy,
+            "soundness_classification": self.soundness_classification,
+            "smooth_support_caveat": self.smooth_support_caveat,
             "cert_result": self.cert_result.to_dict(),
             "tuple_result_summary": self.tuple_result_summary,
             "regime_comparisons": self.regime_comparisons,
@@ -1524,18 +1623,32 @@ class RadialSmoothReport:
             * self.improvement_vs_phase9_bv
             / PRIOR_H2_BENCHMARKS["Phase9_BV_certified"]
         )
+        bound_label = (
+            "Certified Unconditional Classical-BV $H_2$ Bound"
+            if self.smooth_support_caveat is None
+            and self.soundness_classification == "unconditional_classical_BV"
+            else "Smooth-Moduli $H_2$ Bound (Requires Smooth-Support Sieve)"
+        )
         lines = [
             "# Phase 11 Smooth-Moduli & Radial-Tilted $H_2$ Certification Report",
             "",
             f"- **Regime**: `{self.regime}` ($\\theta = {self.theta_str}$, $m = {self.m}$, threshold ${self.threshold_str} \\approx {self.threshold:.6f}$)",
+            f"- **Soundness Classification**: `{self.soundness_classification}`",
             f"- **Certified $k$**: `{self.certified_k:,}`",
             f"- **Outward-Rounded Lower Bound**: $M_{{{self.certified_k}}}(F) \\ge {self.cert_result.M_k_lower_bound_str}$ (certified: `{self.cert_result.certified_above_threshold}`)",
-            f"- **Certified Unconditional $H_2$ Bound**: **`{self.H_2_bound:,}`** (admissible: `{self.admissible}`, strategy: `{self.tuple_strategy}`)",
+            f"- **{bound_label}**: **`{self.H_2_bound:,}`** (admissible: `{self.admissible}`, strategy: `{self.tuple_strategy}`)",
             f"- **Improvement vs. Stadlmann (2023) published ({PRIOR_H2_BENCHMARKS['Stadlmann_2023_published']:,})**: `-{self.improvement_vs_stadlmann_2023:,}` (`{pct_stad:.1f}%` reduction)",
             f"- **Improvement vs. Phase 9 BV ({PRIOR_H2_BENCHMARKS['Phase9_BV_certified']:,})**: `-{self.improvement_vs_phase9_bv:,}` (`{pct_p9:.1f}%` reduction)",
             f"- **Total Wall Time**: `{self.elapsed_seconds:.2f}s`",
             "",
         ]
+        if self.smooth_support_caveat is not None:
+            lines.extend(
+                [
+                    f"> **Soundness Caveat**: {self.smooth_support_caveat}",
+                    "",
+                ]
+            )
         if self.regime_comparisons:
             lines.extend(
                 [
@@ -1640,6 +1753,9 @@ def certify_stadlmann_h2_record(
                     "k": k,
                     "M_k_lower_bound": cert.M_k_lower_bound,
                     "certified": bool(mk_lo_iv.a > r_thresh_iv.b),
+                    "requires_smooth_sieve_support": r_obj.requires_smooth_sieve_support,
+                    "soundness_classification": r_obj.soundness_classification,
+                    "smooth_support_caveat": r_obj.smooth_support_caveat,
                 }
             )
 
@@ -1670,4 +1786,6 @@ def certify_stadlmann_h2_record(
         improvement_vs_stadlmann_2023=PRIOR_H2_BENCHMARKS["Stadlmann_2023_published"] - comp_res.diameter,
         improvement_vs_phase9_bv=PRIOR_H2_BENCHMARKS["Phase9_BV_certified"] - comp_res.diameter,
         elapsed_seconds=elapsed,
+        soundness_classification=reg.soundness_classification,
+        smooth_support_caveat=reg.smooth_support_caveat,
     )

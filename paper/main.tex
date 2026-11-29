@@ -10,7 +10,7 @@
   linkcolor=blue,
   citecolor=blue,
   urlcolor=blue,
-  pdftitle={Computer-Verified Explicit Bounds for Multi-Prime Gaps via Layer-Cake Chernoff Inequalities and Sutherland Sieving},
+  pdftitle={Computer-Verified Explicit Bounds for Multi-Prime Gaps: Classical Bombieri--Vinogradov Certificates, Tilted Berry--Esseen Layer-Cake Inequalities, and Formal Verification},
   pdfauthor={HL1 Harness Contributors}
 }
 
@@ -26,8 +26,10 @@
 \newcommand{\E}{\mathbb{E}}
 \renewcommand{\P}{\mathbb{P}}
 \newcommand{\ind}{\mathbf{1}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\Cov}{\operatorname{Cov}}
 
-\title{Computer-Verified Explicit Bounds for Multi-Prime Gaps via Layer-Cake Chernoff Inequalities and Sutherland Sieving}
+\title{Computer-Verified Explicit Bounds for Multi-Prime Gaps: \\ Classical Bombieri--Vinogradov Certificates, Tilted Berry--Esseen Layer-Cake Inequalities, and Formal Verification}
 \author{HL1 Harness Contributors}
 \date{\today}
 
@@ -36,54 +38,87 @@
 \maketitle
 
 \begin{abstract}
-We establish new unconditional, computer-verified upper bounds on bounded gaps between three, four, and five consecutive primes under the classical Bombieri--Vinogradov theorem ($\theta = 1/2$). Specifically, letting $H_r = \liminf_{n \to \infty} (p_{n+r} - p_n)$, we prove via outward-rounded interval arithmetic (\texttt{mpmath.iv}) and deterministic admissible tuple verification that
+We establish new unconditional, computer-verified upper bounds on bounded gaps between three, four, five, and six consecutive primes under the classical Bombieri--Vinogradov theorem ($\theta < 1/2$). Writing $H_r := \liminf_{n \to \infty}(p_{n+r} - p_n)$, our flagship result proves
 \[
-  H_2 \le 168{,}828 \quad (k = 15{,}707), \qquad
-  H_3 \le 22{,}609{,}392 \quad (k = 1{,}400{,}571), \qquad
-  H_4 \le 1{,}784{,}395{,}719 \quad (k = 82{,}382{,}813).
+  H_2 \le 30{,}634 \qquad (k = 3{,}409)
 \]
-For $H_2$, this improves upon the Polymath8b benchmark $H_2 \le 398{,}130$ ($k = 35{,}410$) by $57.6\%$ and upon Stadlmann's smooth-moduli bound $H_2 \le 396{,}506$ ($\theta = 0.525$) by $57.4\%$, while relying solely on $\theta = 1/2$. The analytical improvement stems from two ingredients: (i) an exact, cancellation-free \emph{multi-layer layer-cake Chernoff lower bound} for the Maynard--Tao sieve functional $M_k(F)$ applied to exponential-tilted separable product weights $g(t) = e^{-Bt}(1+At)^{-\beta}\ind_{[0,T]}(t)$, evaluated with closed-form convex-secant and midpoint-tangent interval enclosures; and (ii) a multi-offset, residue-swap-polished Sutherland greedy residue-avoidance sieve constructing an explicitly verified admissible $15{,}707$-tuple of diameter $168{,}828$. All certificates and Lean~4 formalizations are publicly reproducible via automated continuous integration.
+via Polymath8b Theorem~26(i) on an $\varepsilon$-enlarged simplex ($\varepsilon = 9/2048$) using a two-dimensional $(\max t_i, \sum t_i)$ binned trial function ($146 \times 24$ bins) certified in outward-rounded FLINT/Arb ball arithmetic via a periodized DFT to $M_{3409,\varepsilon} \ge 8.0000705745 > 8$, combined with an explicitly verified admissible $3{,}409$-tuple of diameter $30{,}634$. We also establish a sharp lower-bound barrier showing that any \emph{standard-simplex full-tuple} deduction forces $k \ge 2{,}973$ and diameter $\ge 20{,}232$, and position our classical-BV bound honestly against stronger-distribution/pair-penalty approaches such as Kapila's $19{,}844$.
+
+In parallel, for general multi-prime gaps $H_r$ ($r \in \{2, 3, 4, 5\}$) on the standard simplex, we introduce a self-contained \emph{denominator-tightened, tilted Berry--Esseen layer-cake} framework evaluated in outward-rounded \texttt{mpmath.iv} interval arithmetic with Shevtsova's constant $C_{\mathrm{BE}} = 0.4748$, certifying the unconditional bounds
+\[
+  H_2 \le 142{,}464, \qquad
+  H_3 \le 14{,}471{,}560, \qquad
+  H_4 \le 1{,}114{,}898{,}332, \qquad
+  H_5 \le 75{,}546{,}722{,}243,
+\]
+together with the conditional Elliott--Halberstam ($\theta = 1$) frontier $H_2 \le 1{,}452$, $H_3 \le 17{,}146$, $H_4 \le 168{,}828$, and $H_5 \le 1{,}645{,}652$. Finally, we describe our accompanying Lean~4 formalizations of layer-cake summation-by-parts and admissible tuple certificates, our 4D Harman Buchstab linear programming and symbolic exponent-pair infrastructure, and the Selberg parity barrier. Every theorem and certificate is publicly reproducible via automated continuous integration.
 \end{abstract}
 
-\section{Introduction}
+\section{Introduction and Main Results}
 
 Let $p_n$ denote the $n$-th prime, and for an integer $r \ge 1$ define the multi-prime gap limit inferior
 \[
   H_r := \liminf_{n \to \infty} (p_{n+r} - p_n).
 \]
-Following Zhang's breakthrough~\cite{Zhang2014} and the Maynard--Tao multidimensional Selberg sieve~\cite{Maynard2015,Polymath8b}, unconditional upper bounds on $H_r$ follow from two independent components:
+Following Zhang's breakthrough~\cite{Zhang2014}, Maynard's multidimensional Selberg sieve~\cite{Maynard2015}, and the Polymath8b project~\cite{Polymath8b}, unconditional upper bounds on $H_r$ decompose into two independent components:
 \begin{enumerate}
-  \item \textbf{Analytic sieve bound.} Under the Bombieri--Vinogradov theorem (level of distribution $\theta = 1/2$), Maynard~\cite[Theorem~4.1]{Maynard2015} proves that if there exists a piecewise-smooth, compactly supported function $F : [0,\infty)^k \to \R$ supported on the simplex $\mathcal{R}_k = \{t \in [0,\infty)^k : \sum_{i=1}^k t_i \le 1\}$ such that
+  \item \textbf{Analytic sieve criterion.} On the standard simplex $\mathcal{R}_k = \{t \in [0,\infty)^k : \sum_{i=1}^k t_i \le 1\}$, Maynard~\cite[Theorem~4.1]{Maynard2015} proves that if a compactly supported symmetric piecewise-smooth function $F : [0,\infty)^k \to \R$ supported on $\mathcal{R}_k$ satisfies
   \begin{equation}\label{eq:maynard-threshold}
-    M_k(F) := \frac{\sum_{m=1}^k J_k^{(m)}(F)}{I_k(F)} > 4(m - 1),
+    M_k(F) := \frac{\sum_{m=1}^k J_k^{(m)}(F)}{I_k(F)} > \frac{2(m - 1)}{\theta},
   \end{equation}
-  where
+  where $\theta \in (0, 1]$ is a level of distribution of primes in arithmetic progressions ($\theta = 1/2$ under the classical Bombieri--Vinogradov theorem; $\theta = 1$ under the Elliott--Halberstam conjecture) and
   \[
     I_k(F) := \int_{\mathcal{R}_k} F(t_1, \dots, t_k)^2 \, dt_1 \cdots dt_k,
     \qquad
     J_k^{(m)}(F) := \int_{\mathcal{R}_{k-1}} \left( \int_0^{1 - \sum_{i \neq m} t_i} F(t_1, \dots, t_k) \, dt_m \right)^2 \prod_{i \neq m} dt_i,
   \]
-  then for every admissible $k$-tuple $\mathcal{H} = \{h_1 < \dots < h_k\}$, infinitely many translates $n + \mathcal{H}$ contain at least $m$ primes. In particular, $H_{m-1} \le H(k)$, where $H(k)$ denotes the minimal diameter $h_k - h_1$ of an admissible $k$-tuple.
-  \item \textbf{Combinatorial admissible tuple construction.} A $k$-tuple $\mathcal{H} \subset \mathbb{Z}$ is \emph{admissible} if for every prime $p$, its image modulo $p$ avoids at least one residue class (equivalently, $|\mathcal{H} \bmod p| < p$ for all primes $p \le k$).
+  then for every admissible $k$-tuple $\mathcal{H} = \{h_1 < \dots < h_k\}$, infinitely many translates $n + \mathcal{H}$ contain at least $m$ primes, so $H_{m-1} \le H(k) := \min_{\mathcal{H}} (h_k - h_1)$. On an $\varepsilon$-enlarged simplex, Polymath8b~\cite[Theorem~26(i)]{Polymath8b} relaxes the support of $F$ to $\sum_{i=1}^k t_i \le 1 + \varepsilon$ while restricting the outer integral in $J_k^{(m)}$ to $\sum_{i \neq m} t_i \le 1 - \varepsilon$, yielding the same conclusion whenever $k J_{k,\varepsilon}(F) / I_{k,\varepsilon}(F) > 2(m - 1)/\theta$ for some $\theta < 1/2$ with $1 + \varepsilon < 1/\theta$.
+  \item \textbf{Combinatorial admissible tuple verification.} A $k$-tuple $\mathcal{H} \subset \mathbb{Z}$ is \emph{admissible} if $|\mathcal{H} \bmod p| < p$ for every prime $p$ (equivalently, for every prime $p \le k$).
 \end{enumerate}
 
-For $m = 3$ ($H_2 = \liminf_{n\to\infty}(p_{n+2}-p_n)$, three primes in bounded intervals), Polymath8b~\cite[Theorem~1.4]{Polymath8b} established $H_2 \le 398{,}130$ at $k = 35{,}410$ under Bombieri--Vinogradov ($\theta = 1/2$), and Stadlmann~\cite{Stadlmann2023} improved this to $H_2 \le 396{,}506$ using distribution to smooth moduli ($\theta = 0.525$). In this paper, we show that retaining the full tail geometry of the Maynard--Tao functional $J_k(F)$ via a multi-layer layer-cake Chernoff decomposition---paired with outward-rounded interval arithmetic (\texttt{mpmath.iv}) and multi-offset Sutherland sieving---yields substantial unconditional improvements using only classical Bombieri--Vinogradov ($\theta = 1/2$).
+For three primes ($H_2$), Polymath8b~\cite[Theorem~1.4]{Polymath8b} established $H_2 \le 398{,}130$ ($k = 35{,}410$) under classical Bombieri--Vinogradov ($\theta = 1/2$), and Stadlmann~\cite{Stadlmann2023} obtained $H_2 \le 396{,}506$ using distribution to smooth moduli ($\theta = 0.525$). In this paper we present two complementary computer-verified advances implemented in the \texttt{hl1-harness} framework.
 
-\begin{theorem}[Main Computer-Verified Bounds]\label{thm:main}
-Under the Bombieri--Vinogradov theorem ($\theta = 1/2$), the following unconditional upper bounds hold:
-\begin{align*}
-  H_2 &\le 168{,}828 \qquad (m = 3,\; k = 15{,}707), \\
-  H_3 &\le 22{,}609{,}392 \qquad (m = 4,\; k = 1{,}400{,}571), \\
-  H_4 &\le 1{,}784{,}395{,}719 \qquad (m = 5,\; k = 82{,}382{,}813).
-\end{align*}
-Each sieve inequality $M_k(F) > 4(m-1)$ is certified by outward-rounded arbitrary-precision interval arithmetic (\texttt{mpmath.iv}) from exact rational inputs, and the $k = 15{,}707$ admissible tuple achieving $H(15{,}707) \le 168{,}828$ is deterministically verified against every prime $p \le 15{,}707$.
+\begin{theorem}[Flagship Classical Bombieri--Vinogradov Bound for $H_2$]\label{thm:flagship-h2}
+Under the classical Bombieri--Vinogradov theorem ($\theta < 1/2$),
+\[
+  H_2 = \liminf_{n \to \infty}(p_{n+2} - p_n) \le 30{,}634.
+\]
+Specifically, for $k = 3{,}409$ and enlargement $\varepsilon = 9/2048$, there exists an explicit rational-cutoff, integer-height two-dimensional $(\max t_i, \sum t_i)$ binned trial function $F$ ($146$ radial bins by $24$ maximum-coordinate bins) such that the Polymath8b Theorem~26(i) sieve quotient satisfies
+\[
+  M_{3409,\varepsilon}(F) := \frac{3409 \, J_{3409,\varepsilon}(F)}{I_{3409,\varepsilon}(F)} \ge 8.0000705745 > 8,
+\]
+certified in outward-rounded FLINT/Arb ball arithmetic via a periodized DFT, together with an explicitly verified admissible $3{,}409$-tuple of diameter $30{,}634$.
 \end{theorem}
 
-Table~\ref{tab:h2-comparison} summarizes the progression for $H_2$ relative to prior literature benchmarks.
+\begin{proposition}[Standard-Simplex Full-Tuple Lower-Bound Barrier]\label{prop:barrier}
+Any proof of an upper bound on $H_2$ deduced purely from the standard-simplex criterion $M_k > 8$ applied to a single full admissible $k$-tuple must satisfy $k \ge 2{,}973$ and diameter at least $20{,}232$.
+\end{proposition}
+
+\begin{theorem}[Tilted Berry--Esseen Layer-Cake Bounds for $H_2, H_3, H_4, H_5$]\label{thm:layercake-records}
+Under the classical Bombieri--Vinogradov theorem ($\theta = 1/2$), outward-rounded \texttt{mpmath.iv} interval arithmetic with exact rational parameters certifies the following standard-simplex separable sieve bounds and unconditional multi-prime gap bounds:
+\begin{align*}
+  H_2 &\le 142{,}464 \qquad (k = 13{,}451,\; M_{13{,}451}(F) \ge 8.0000127853 > 8), \\
+  H_3 &\le 14{,}471{,}560 \qquad (k = 921{,}594,\; M_{921{,}594}(F) \ge 12.000050 > 12), \\
+  H_4 &\le 1{,}114{,}898{,}332 \qquad (k = 52{,}609{,}988,\; M_{52{,}609{,}988}(F) \ge 16.000030 > 16), \\
+  H_5 &\le 75{,}546{,}722{,}243 \qquad (k = 2{,}975{,}397{,}587,\; M_{2{,}975{,}397{,}587}(F) \ge 20.000023 > 20).
+\end{align*}
+\end{theorem}
+
+\begin{corollary}[Conditional Elliott--Halberstam Frontier]\label{cor:eh-frontier}
+Assuming the Elliott--Halberstam conjecture ($\theta = 1$), the same outward-rounded \texttt{mpmath.iv} layer-cake certifier combined with Sutherland greedy residue-avoidance sieving yields:
+\[
+  H_2 \le 1{,}452 \;\;(k = 223), \qquad
+  H_3 \le 17{,}146 \;\;(k = 1{,}980), \qquad
+  H_4 \le 168{,}828 \;\;(k = 15{,}707), \qquad
+  H_5 \le 1{,}645{,}652 \;\;(k = 121{,}341).
+\]
+\end{corollary}
+
+Table~\ref{tab:h2-comparison} summarizes the progression of unconditional $H_2$ bounds from Polymath8b through our separable layer-cake milestones to the flagship $H_2 \le 30{,}634$ certificate.
 
 \begin{table}[htbp]
   \centering
-  \caption{Comparison of unconditional upper bounds on $H_2 = \liminf_{n \to \infty}(p_{n+2} - p_n)$.}
+  \caption{Progression of unconditional upper bounds on $H_2 = \liminf_{n \to \infty}(p_{n+2} - p_n)$ under classical Bombieri--Vinogradov ($\theta \le 1/2$) and comparison with literature benchmarks.}
   \label{tab:h2-comparison}
   \begin{tabular}{@{}llrrr@{}}
     \toprule
@@ -93,78 +128,140 @@ Table~\ref{tab:h2-comparison} summarizes the progression for $H_2$ relative to p
     Stadlmann (2023)~\cite{Stadlmann2023} & Smooth moduli, $\theta = 0.525$ & --- & $\le 396{,}506$ & $-0.4\%$ \\
     \texttt{hl1-harness} Phase~6 & Single-pole $(1+At)^{-1}$, $\theta = 1/2$ & $29{,}158$ & $\le 343{,}360$ & $-13.8\%$ \\
     \texttt{hl1-harness} Phase~7 & Exp-tilted $e^{-Bt}(1+At)^{-\beta}$, $\theta = 1/2$ & $23{,}787$ & $\le 266{,}024$ & $-33.2\%$ \\
-    \textbf{This work (Phase~8)} & \textbf{192-layer layer-cake + Sutherland, $\theta = 1/2$} & $\mathbf{15{,}707}$ & $\mathbf{\le 168{,}828}$ & $\mathbf{-57.6\%}$ \\
+    \texttt{hl1-harness} Phase~8 & 192-layer layer-cake Chernoff, $\theta = 1/2$ & $15{,}707$ & $\le 168{,}828$ & $-57.6\%$ \\
+    \texttt{hl1-harness} Phase~9 & Denom-tight + tilted Berry--Esseen, $\theta = 1/2$ & $13{,}451$ & $\le 142{,}464$ & $-64.2\%$ \\
+    \textbf{This work (Flagship)} & \textbf{2D $(\max, \sum)$ $\varepsilon$-simplex + Arb DFT, $\theta < 1/2$} & $\mathbf{3{,}409}$ & $\mathbf{\le 30{,}634}$ & $\mathbf{-92.3\%}$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section{Proof of the Layer-Cake Chernoff Lower Bound}
+\section{Flagship Classical-BV Certificate: $H_2 \le 30{,}634$}\label{sec:flagship-30634}
 
-Consider a symmetric separable product ansatz
+\subsection{Polymath8b Theorem~26(i) and the 2D Binned Trial Function}
+
+Let $\varepsilon = 9/2048$, and set $R := 1 + \varepsilon$ and $r := 1 - \varepsilon$. For a real symmetric trial function $F : [0,\infty)^k \to \R$ supported on $\{t \in [0,\infty)^k : \sum_{i=1}^k t_i \le R\}$, define
+\[
+  I_{k,\varepsilon}(F) := \int_{\sum_{i=1}^k t_i \le R} F(t_1, \dots, t_k)^2 \, dt_1 \cdots dt_k,
+\]
+\[
+  J_{k,\varepsilon}(F) := \int_{\sum_{i=1}^{k-1} t_i \le r} \left( \int_0^\infty F(t_1, \dots, t_{k-1}, t) \, dt \right)^2 dt_1 \cdots dt_{k-1}.
+\]
+By Polymath8b~\cite[Theorem~26(i)]{Polymath8b}, if $M_{k,\varepsilon}(F) = k J_{k,\varepsilon}(F) / I_{k,\varepsilon}(F) > 8$, we may choose $\theta < 1/2$ sufficiently close to $1/2$ that $M_{k,\varepsilon}(F) > 4/\theta$ and $1 + \varepsilon < 1/\theta$ (automatic since $\varepsilon < 1$). Classical Bombieri--Vinogradov supplies the required distribution hypothesis at level $\theta < 1/2$, proving that infinitely many translates of any admissible $k$-tuple contain at least three primes.
+
+At $k = 3{,}409$, our witness (\texttt{results/classical-bv-30634/witness.json}) uses the base weight
+\[
+  g(t) := \frac{1}{1 + A t} + \frac{d}{A}, \qquad A = 27{,}613, \quad d = 3,
+\]
+on $[0, B_*]$, where $B_*$ is the largest box cutoff. We multiply $\prod_{i=1}^k g(t_i)$ by a non-negative integer height $h_{m,a}$ determined by the two-dimensional cell containing $(\max_i t_i, \sum_{i=1}^k t_i)$ across $146$ radial sum bins and $24$ maximum-coordinate bins (all bin cutoffs are exact rationals; heights outside the tabulated cells are zero; bin boundaries have measure zero).
+
+For each maximum-coordinate cutoff $b$, set $C_b := \int_0^b g(t)^2 \, dt$ and $C := C_{B_*}$. For $j$ coordinates all bounded above by $b$, the sum has unnormalized measure
+\[
+  \mu_{j,b} := \left(\frac{C_b}{C}\right)^j \operatorname{Law}(X_1 + \dots + X_j),
+  \qquad \text{density}(X_i) = \frac{g(t)^2 \ind_{[0,b]}(t)}{C_b}.
+\]
+Subtracting the measure for the preceding cutoff isolates the $m$-th maximum-coordinate category as a positive measure $\nu_{j,m}$. Then:
+\begin{itemize}
+  \item $I_{k,\varepsilon}(F) / C^k$ is obtained by integrating the squared cell heights against $\nu_{k,m}$ and summing over all $24$ maximum-coordinate categories $m$.
+  \item For $J_{k,\varepsilon}(F) / C^{k-1}$, fixing the category $m$ and sum $s \in [0, r]$ of the first $k - 1$ coordinates, the inner integral times $A$ is a non-negative function $V_m(s)$. Expressing the height table via mixed backward differences from the upper edges as a signed linear combination of indicators $\ind_{\max t_i \le b}\ind_{\sum t_i \le a}$ with coefficients $c_{ba}$, each indicator with $b$ at least the upper limit of category $m$ contributes
+  \[
+    c_{ba} \, U\!\bigl(\min(b, (a - s)_+)\bigr), \qquad U(x) := \log(1 + A x) + d x.
+  \]
+  Integrating $V_m(s)^2$ against $\nu_{k-1,m}$ over $0 \le s \le r$, summing over $m$, and dividing by $A^2$ yields $J_{k,\varepsilon}(F) / C^{k-1}$.
+\end{itemize}
+
+\subsection{Periodized FLINT/Arb DFT and Rigorous Error Accounting}
+
+The verifier (\texttt{results/classical-bv-30634/certificate.py}) periodizes the sum variables with period $L = 8$ on a uniform grid of $N = 2^{19} = 524{,}288$ cells of width $h = L / N$, explicitly evaluating $M = 1{,}024$ Fourier modes in FLINT/Arb ball arithmetic. Under $s = \log(1 + A t)$, the single-coordinate characteristic function is the entire integral
+\[
+  \phi_b(z) = \frac{1}{A C_b} \int_0^{\log(1 + A b)} \left[ e^{-s} + \frac{2d}{A} + \left(\frac{d}{A}\right)^2 e^s \right] \exp\!\left(\frac{z}{A}(e^s - 1)\right) ds.
+\]
+Four rigorous error mechanisms turn the finite DFT into a one-sided proof:
+\begin{enumerate}
+  \item \textbf{Omitted-mode tail bounds.} Since $f := g^2 / C_b$ is decreasing on $[0, b]$, it is a mixture of uniform densities on $[0, u]$ with mixing measure $-u f'(u)\,du$ plus an atom $b f(b)$ at $u = b$. On any dyadic block $M < n \le 2M$ with $a := L / (\pi M) < b$, integrating the uniform transform bound $\min(1, a/u)$ against this mixing measure yields $|\phi_b(2\pi i n / L)| \le \rho := \int_0^a f(x)\,dx$, bounding $\sum |\phi_b|^j / n \le \rho^j$ and $\sum n |\phi_b|^j \le 2 M^2 \rho^j$. Once $a' := L g(0)^2 / (\pi C_b M) < 1/2$, integration by parts gives $|\phi_b(2\pi i n / L)| \le L g(0)^2 / (\pi C_b n)$, bounding the infinite remainders by $(a')^j / j$ and $M^2 (a')^j / (j - 2)$ ($j > 2$). These control both the cell-mass truncation error and the Lipschitz constant $K$ of the periodic density.
+  \item \textbf{Cell-level quadrature lower bound.} On each cell $i$ of width $h$ with mass $m_i$, density Lipschitz bound $K$, unweighted average $v_i$ of $V_m$, and oscillation bound $\Delta_i$, the pointwise inequality $V^2 \ge 2 v_i V - v_i^2$ and the covariance range bound $|\Cov(f, V)| \le \osc(f)\osc(V)/4$ give
+  \[
+    \int_i f V_m^2 \;\ge\; m_i v_i^2 - \frac{1}{2} K h^2 |v_i| \Delta_i.
+  \]
+  \item \textbf{Periodization wrap-around control.} Positive periodic masses directly upper-bound the unperiodized denominator $I_{k,\varepsilon}$. For the numerator $J_{k,\varepsilon}$, the contribution of wrapped copies ($S_{k-1} \ge L$) is bounded via Markov's inequality with exponential tilt $t = 6$ by $(\sup V_m)^2 (C_b / C)^{k-1} \E[e^{t S_{k-1}}] e^{-t L}$.
+  \item \textbf{Outward-rounded integer accumulation and admissibility check.} Cell sums are accumulated in arbitrary-size integers after outward rounding to denominator $2^{68}$. All transform integrations and FFTs run in FLINT/Arb balls. The final certified quotient satisfies
+  \[
+    M_{3409,\varepsilon}(F) \ge 8.0000705745 > 8,
+  \]
+  consistent with an independent nonperiodic lattice-convolution diagnostic on mesh $2^{-16}$ giving $8.0000793862$.
+\end{enumerate}
+
+The admissible $3{,}409$-tuple (\texttt{results/classical-bv-30634/tuple-3409.txt}) was contributed to the MIT prime-gaps catalogue by \texttt{xfxie} in 2016 and spans $[0, 30{,}634]$. The verifier regenerates all primes $p \le 3{,}409$ in exact integer arithmetic and confirms distinctness, ordering, and admissibility, establishing $H_2 \le 30{,}634$.
+
+\subsection{Standard-Simplex Full-Tuple Barrier ($20{,}232$) and Positioning vs.\ Kapila ($19{,}844$)}
+
+\begin{proof}[Proof of Proposition~\ref{prop:barrier}]
+By Polymath8b~\cite[Corollary~37]{Polymath8b}, the standard-simplex sieve supremum obeys
+\[
+  M_k \le \frac{k \log k}{k - 1}.
+\]
+The right-hand side is strictly increasing for $k \ge 2$ (as $k - 1 > \log k$) and evaluates to $2972 \log(2972) / 2971 < 8$ at $k = 2{,}972$. Consequently, any standard-simplex certificate for $H_2$ ($M_k > 8$) requires $k \ge 2{,}973$.
+
+From the MIT prime-gaps optimality table (recorded through $k = 342$ in Polymath8b~\cite[\S10.2]{Polymath8b}), the exact minimal admissible diameters at $k \in \{251, 341, 342\}$ are
+\[
+  H(251) = 1{,}644, \qquad H(341) = 2{,}322, \qquad H(342) = 2{,}328.
+\]
+Since every subset of an admissible set is admissible, partitioning a sorted admissible $2{,}973$-tuple into six consecutive $341$-point blocks, two $342$-point blocks, and one $251$-point block (adjacent blocks sharing their boundary element, accounting for $6(340) + 2(341) + 250 = 2{,}972$ consecutive differences) forces total diameter at least
+\[
+  6(2{,}322) + 2(2{,}328) + 1{,}644 = 20{,}232. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Honest comparison with Kapila~\cite{Kapila2026}]
+Proposition~\ref{prop:barrier} obstructs reaching $19{,}844$ via the standard-simplex full-tuple method, but does not rule out enlarged-support or subcluster/pair-penalty methods. Scaling the outer simplex and dropping the inner restriction gives the elementary upper bound $M_{k,\varepsilon} \le (1 + \varepsilon) M_k$. At Kapila's dimension $k = 2{,}305$, attaining $M_{2305,\varepsilon} > 8$ under classical BV would therefore require $\varepsilon > 0.0327649$ (at our $\varepsilon = 9/2048$, the scaled upper bound is at most $7.78024 < 8$). Kapila's $H_2 \le 19{,}844$~\cite[\S\S11--12]{Kapila2026} achieves a lower sieve score ($\approx 7.61992$) paired with a prime-distribution factor strictly exceeding the classical Bombieri--Vinogradov value $1/4$ and a penalty for seven long pairs. Thus our $H_2 \le 30{,}634$ remains purely within classical Bombieri--Vinogradov ($\theta < 1/2$) without external distribution hypotheses or pair penalties.
+\end{remark}
+
+\section{Tilted Berry--Esseen Layer-Cake Bounds for $H_2, H_3, H_4, H_5$}\label{sec:layer-cake}
+
+While the 2D periodized-DFT certificate of Section~\ref{sec:flagship-30634} excels at moderate $k$ ($k \approx 3{,}409$), higher multi-prime gaps ($H_3, H_4, H_5$) require $k$ up to $3 \times 10^9$. For arbitrarily large $k$, we develop a self-contained, cancellation-free, outward-rounded \texttt{mpmath.iv} framework on the standard simplex using separable product weights
 \[
   F(t_1, \dots, t_k) = \left( \prod_{i=1}^k g(t_i) \right) \ind_{\sum_{i=1}^k t_i \le 1},
+  \qquad g(t) = e^{-Bt}(1 + At)^{-\beta}\ind_{[0, T]}(t),
 \]
-where $g : [0, T] \to (0, \infty)$ is continuous, positive, and supported on $[0, T]$ with $0 < T < 1$. Define
+with $A > 0$, $B \ge 0$, $\beta > 0$, and $0 < T < 1$. Define
 \[
   \gamma_2 := \int_0^T g(t)^2 \, dt, \qquad G(u) := \int_0^{\min(u, T)} g(t) \, dt \quad (u \ge 0),
 \]
-with $G(u) := 0$ for $u \le 0$. Let $X_1, \dots, X_k$ be independent and identically distributed random variables on $[0, T]$ with density $g(t)^2 / \gamma_2$, and set $S_{k-1} := \sum_{i=1}^{k-1} X_i$.
-
-By positivity of $g$, dropping the simplex constraint in $I_k(F)$ yields the upper bound
-\begin{equation}\label{eq:ik-upper}
-  I_k(F) = \gamma_2^k \, \P(S_k \le 1) \le \gamma_2^k.
+with $G(u) := 0$ for $u \le 0$. Let $X_1, \dots, X_k$ be i.i.d.\ random variables on $[0, T]$ with density $p(t) := g(t)^2 / \gamma_2$, and set $S_n := \sum_{i=1}^n X_i$. Then
+\begin{equation}\label{eq:mk-exact-prob}
+  I_k(F) = \gamma_2^k \, \P(S_k \le 1),
+  \qquad
+  k J_k(F) = k \gamma_2^{k-1} \, \E\!\left[ G(1 - S_{k-1})^2 \, \ind_{S_{k-1} \le 1} \right],
 \end{equation}
-For the numerator, symmetry gives $\sum_{m=1}^k J_k^{(m)}(F) = k J_k(F)$ where
-\begin{equation}\label{eq:jk-exact}
-  J_k(F) = \int_{\substack{t_1, \dots, t_{k-1} \ge 0 \\ \sum_{i=1}^{k-1} t_i \le 1}} \left( \prod_{i=1}^{k-1} g(t_i)^2 \right) G\!\left(1 - \sum_{i=1}^{k-1} t_i\right)^2 dt_1 \cdots dt_{k-1}
-  = \gamma_2^{k-1} \, \E\!\left[ G(1 - S_{k-1})^2 \, \ind_{S_{k-1} \le 1} \right].
-\end{equation}
-Combining~\eqref{eq:ik-upper} and~\eqref{eq:jk-exact} yields
+so that
 \begin{equation}\label{eq:mk-prob}
-  M_k(F) = \frac{k J_k(F)}{I_k(F)} \ge \frac{k}{\gamma_2} \, \E\!\left[ G(1 - S_{k-1})^2 \, \ind_{S_{k-1} \le 1} \right].
+  M_k(F) = \frac{k J_k(F)}{I_k(F)} = \frac{k}{\gamma_2 \, \P(S_k \le 1)} \, \E\!\left[ G(1 - S_{k-1})^2 \, \ind_{S_{k-1} \le 1} \right].
 \end{equation}
 
-Classical single-step concentration bounds truncate the expectation at $S_{k-1} \le 1 - T$, discarding the entire region $1 - T < S_{k-1} \le 1$ and forcing $T$ to remain small ($T \approx 0.04$). The following three results eliminate this loss completely while remaining elementary and directly verifiable in interval arithmetic.
+\subsection{Layer-Cake Monotonicity, Convex Enclosures, and Summation by Parts}
 
 \begin{lemma}[Pointwise Layer-Cake Monotonicity]\label{lem:layer-cake}
-Let $0 = u_0 < u_1 < \dots < u_M = T$ be any partition of $[0, T]$. Then for every real $s \in \R$,
+Let $0 = u_0 < u_1 < \dots < u_M = T$ be any partition of $[0, T]$. Then for every $s \in \R$,
 \begin{equation}\label{eq:layer-cake-pointwise}
   G(1 - s)^2 \, \ind_{s \le 1} \ge \sum_{m=1}^{M} \bigl( G(u_m)^2 - G(u_{m-1})^2 \bigr) \, \ind_{s \le 1 - u_m}.
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-Since $g > 0$ on $[0, T]$, the function $u \mapsto G(u)^2$ is strictly increasing on $[0, T]$ with $G(u_0)^2 = G(0)^2 = 0$ and constant equal to $G(T)^2 = G(u_M)^2$ for $u \ge T$.
-\begin{itemize}
-  \item If $s > 1 - u_1$, then $s > 1 - u_m$ for all $m \ge 1$, so the right-hand side of~\eqref{eq:layer-cake-pointwise} is $0$, while the left-hand side is non-negative.
-  \item If $s \le 1 - u_1$, let $r \in \{1, \dots, M\}$ be the largest index such that $s \le 1 - u_r$ (equivalently, $u_r \le 1 - s$). Then $\ind_{s \le 1 - u_m} = 1$ for $1 \le m \le r$ and $0$ for $m > r$, so the right-hand side telescopes to
-  \[
-    \sum_{m=1}^{r} \bigl( G(u_m)^2 - G(u_{m-1})^2 \bigr) = G(u_r)^2 - G(u_0)^2 = G(u_r)^2.
-  \]
-  Because $u_r \le 1 - s$ and $s \le 1$, monotonicity of $G(\cdot)^2$ gives $G(u_r)^2 \le G(1 - s)^2 = G(1 - s)^2 \ind_{s \le 1}$.
-\end{itemize}
+Since $g > 0$ on $[0, T]$, $u \mapsto G(u)^2$ is strictly increasing on $[0, T]$ with $G(0)^2 = 0$ and constant equal to $G(T)^2$ for $u \ge T$. If $s > 1 - u_1$, the right-hand side is $0 \le G(1-s)^2 \ind_{s \le 1}$. Otherwise, let $r \in \{1, \dots, M\}$ be the largest index with $s \le 1 - u_r$ (so $u_r \le 1 - s$ and $s \le 1$). Then the sum telescopes to $G(u_r)^2 - G(u_0)^2 = G(u_r)^2 \le G(1 - s)^2 = G(1 - s)^2 \ind_{s \le 1}$.
 \end{proof}
 
-To evaluate all integrals involving the exponential-tilted ansatz $g(t) = e^{-Bt}(1 + At)^{-\beta}$ (with $A > 0$, $B \ge 0$, $\beta > 0$) rigorously in outward-rounded interval arithmetic (\texttt{mpmath.iv}), we avoid generic quadrature error bounds and instead pair exact closed-form power-law primitives with convexity of the exponential factor.
-
 \begin{lemma}[Exact Closed-Form Convex-Secant and Midpoint-Tangent Enclosures]\label{lem:convex-enclosure}
-Let $A > 0$, $\alpha > 0$, $\lambda \in \R$, and let $[t_0, t_1] \subset [0, T]$ have length $h = t_1 - t_0 > 0$ and midpoint $t_m = (t_0 + t_1)/2$. Define the exact power-law moments
+Let $A > 0$, $\alpha > 0$, $\lambda \in \R$, and $[t_0, t_1] \subset [0, T]$ with $h = t_1 - t_0 > 0$ and midpoint $t_m = (t_0 + t_1)/2$. With $u_i := 1 + A t_i$, the exact power-law moments
 \[
-  P_\alpha(t_0, t_1) := \int_{t_0}^{t_1} (1 + A t)^{-\alpha} \, dt,
-  \qquad
-  Q_\alpha(t_0, t_1) := \int_{t_0}^{t_1} t (1 + A t)^{-\alpha} \, dt,
-\]
-which admit closed-form elementary expressions via $u_i = 1 + A t_i$:
-\[
-  P_\alpha(t_0, t_1) =
+  P_\alpha(t_0, t_1) := \int_{t_0}^{t_1} (1 + At)^{-\alpha} \, dt =
   \begin{cases}
     \dfrac{\ln u_1 - \ln u_0}{A}, & \alpha = 1, \\[6pt]
     \dfrac{u_1^{1-\alpha} - u_0^{1-\alpha}}{A(1 - \alpha)}, & \alpha \neq 1,
   \end{cases}
   \qquad
-  Q_\alpha(t_0, t_1) = \frac{P_{\alpha - 1}(t_0, t_1) - P_\alpha(t_0, t_1)}{A}.
+  Q_\alpha(t_0, t_1) := \int_{t_0}^{t_1} t (1 + At)^{-\alpha} \, dt = \frac{P_{\alpha - 1} - P_\alpha}{A}
 \]
-Then the weighted integral $I(\lambda, \alpha; t_0, t_1) := \int_{t_0}^{t_1} e^{\lambda t} (1 + A t)^{-\alpha} \, dt$ satisfies the exact two-sided enclosure
+yield the exact two-sided enclosure for $I(\lambda, \alpha; t_0, t_1) := \int_{t_0}^{t_1} e^{\lambda t} (1 + At)^{-\alpha} \, dt$:
 \begin{equation}\label{eq:convex-enclosure}
   e^{\lambda t_m} \Bigl( P_\alpha + \lambda (Q_\alpha - t_m P_\alpha) \Bigr)
   \;\le\;
@@ -175,161 +272,135 @@ Then the weighted integral $I(\lambda, \alpha; t_0, t_1) := \int_{t_0}^{t_1} e^{
 \end{lemma}
 
 \begin{proof}
-The closed form for $P_\alpha$ follows immediately from the substitution $u = 1 + A t$, and $Q_\alpha = A^{-1}\int_{t_0}^{t_1} \bigl((1 + At) - 1\bigr)(1 + At)^{-\alpha}\,dt = A^{-1}(P_{\alpha - 1} - P_\alpha)$ (where $P_0(t_0, t_1) = h$). Because $\phi(t) = e^{\lambda t}$ is convex on $[t_0, t_1]$ for every $\lambda \in \R$:
-\begin{enumerate}
-  \item Its supporting tangent line at the midpoint $t_m$ lies everywhere below $\phi$:
-  \[
-    e^{\lambda t} \ge e^{\lambda t_m} \bigl( 1 + \lambda (t - t_m) \bigr) \qquad \forall t \in [t_0, t_1].
-  \]
-  \item Its secant chord connecting $(t_0, e^{\lambda t_0})$ and $(t_1, e^{\lambda t_1})$ lies everywhere above $\phi$:
-  \[
-    e^{\lambda t} \le e^{\lambda t_0} + \frac{e^{\lambda t_1} - e^{\lambda t_0}}{h} (t - t_0) \qquad \forall t \in [t_0, t_1].
-  \]
-\end{enumerate}
-Multiplying both pointwise inequalities by the strictly positive factor $(1 + A t)^{-\alpha}$ and integrating over $[t_0, t_1]$ yields~\eqref{eq:convex-enclosure}.
+Convexity of $\phi(t) = e^{\lambda t}$ on $[t_0, t_1]$ gives the midpoint supporting tangent $e^{\lambda t} \ge e^{\lambda t_m}(1 + \lambda(t - t_m))$ and the secant upper bound $e^{\lambda t} \le e^{\lambda t_0} + \frac{e^{\lambda t_1} - e^{\lambda t_0}}{h}(t - t_0)$. Multiplying by $(1 + At)^{-\alpha} > 0$ and integrating over $[t_0, t_1]$ produces~\eqref{eq:convex-enclosure}.
 \end{proof}
 
-\begin{remark}
-Applying Lemma~\ref{lem:convex-enclosure} over a rational grid $0 = t_0 < t_1 < \dots < t_N = T$ containing all layer nodes $\{u_m\}$ gives provable interval enclosures for:
-\begin{itemize}
-  \item $G(u_m) = \int_0^{u_m} g(t)\,dt$ from below (taking $\lambda = -B$, $\alpha = \beta$),
-  \item $\gamma_2 = \int_0^T g(t)^2\,dt$ from both below and above (taking $\lambda = -2B$, $\alpha = 2\beta$), and
-  \item the moment generating function $\Lambda(\theta) := \E[e^{\theta X_1}] = \gamma_2^{-1} \int_0^T e^{(\theta - 2B)t}(1 + At)^{-2\beta}\,dt$ from above (taking $\lambda = \theta - 2B$, $\alpha = 2\beta$ for the numerator upper bound and dividing by the lower enclosure of $\gamma_2$).
-\end{itemize}
-Every step uses $O(h^2)$-tight bounds that completely absorb the steep boundary layer of $(1 + At)^{-\beta}$ near $t = 0$ analytically via $P_\alpha$ and $Q_\alpha$.
-\end{remark}
+Applying Lemma~\ref{lem:convex-enclosure} over a hybrid logarithmic+linear rational grid on $[0, T]$ gives outward-rounded \texttt{mpmath.iv} enclosures for $G(u_m)$, $\gamma_2$, the moment generating function $M_X(\theta) = \E[e^{\theta X_1}]$, and all tilted moments up to third order, completely absorbing the steep boundary layer near $t = 0$ analytically.
 
 \begin{theorem}[Summation-by-Parts Layer-Cake Chernoff Lower Bound]\label{thm:layer-cake-chernoff}
-Let $0 = u_0 < u_1 < \dots < u_M = T$ be a partition of $[0, T]$, and for each layer $m \in \{1, \dots, M\}$ let $\theta_m \ge 0$ be an arbitrary Chernoff exponent. Define
-\[
-  p_m :=
-  \begin{cases}
-    \exp\!\Bigl( -\theta_m (1 - u_m) + (k - 1) \ln \E[e^{\theta_m X_1}] \Bigr), & \theta_m > 0, \\
-    1, & \theta_m = 0,
-  \end{cases}
-\]
-and set the monotonically non-increasing tail lower bounds recursively by
-\[
-  q_1 := \max(0, 1 - p_1), \qquad q_m := \min\bigl(q_{m-1},\; \max(0, 1 - p_m)\bigr) \quad (2 \le m \le M).
-\]
-Then every term in the following sum is non-negative, and
+Let $0 = u_0 < u_1 < \dots < u_M = T$ be a partition of $[0, T]$, and let $q_1 \ge q_2 \ge \dots \ge q_M \ge 0$ be any monotonically non-increasing sequence satisfying $q_m \le \P(S_{k-1} \le 1 - u_m)$ for each $1 \le m \le M$. In particular, for arbitrary Chernoff exponents $\theta_m \ge 0$, setting $p_m := \exp(-\theta_m(1 - u_m) + (k-1)\ln M_X(\theta_m))$ (or $1$ if $\theta_m = 0$) and $q_1 := \max(0, 1 - p_1)$, $q_m := \min(q_{m-1}, \max(0, 1 - p_m))$ satisfies this hypothesis. If $P_{\mathrm{denom,hi}} \in (0, 1]$ satisfies $\P(S_k \le 1) \le P_{\mathrm{denom,hi}}$, then every term below is non-negative and
 \begin{equation}\label{eq:mk-layer-cake-final}
-  M_k(F) \;\ge\; \frac{k}{\gamma_2} \left( G(u_M)^2 q_M + \sum_{m=1}^{M-1} G(u_m)^2 (q_m - q_{m+1}) \right).
+  M_k(F) \;\ge\; \frac{k}{\gamma_2 \, P_{\mathrm{denom,hi}}} \left( G(u_M)^2 q_M + \sum_{m=1}^{M-1} G(u_m)^2 (q_m - q_{m+1}) \right).
 \end{equation}
 \end{theorem}
 
 \begin{proof}
-For each $m \in \{1, \dots, M\}$ with $\theta_m > 0$, Markov's inequality applied to the i.i.d.\ sum $S_{k-1} = \sum_{i=1}^{k-1} X_i$ gives
-\[
-  \P(S_{k-1} > 1 - u_m) = \P\!\left(e^{\theta_m S_{k-1}} > e^{\theta_m (1 - u_m)}\right)
-  \le e^{-\theta_m (1 - u_m)} \E\!\left[e^{\theta_m S_{k-1}}\right]
-  = e^{-\theta_m (1 - u_m)} \bigl(\E[e^{\theta_m X_1}]\bigr)^{k-1} = p_m.
-\]
-Hence $\P(S_{k-1} \le 1 - u_m) \ge \max(0, 1 - p_m)$, which also holds trivially when $\theta_m = 0$. Since $u_1 < \dots < u_M$, the true probabilities $\P(S_{k-1} \le 1 - u_m)$ are non-increasing in $m$. By induction on $m$, the running minimum $q_m$ satisfies both $0 \le q_m \le \P(S_{k-1} \le 1 - u_m)$ and $q_m - q_{m+1} \ge 0$ for all $1 \le m \le M - 1$.
-
-Taking expectations in Lemma~\ref{lem:layer-cake} and substituting $\P(S_{k-1} \le 1 - u_m) \ge q_m$ (valid because $G(u_m)^2 - G(u_{m-1})^2 \ge 0$), we obtain
+Taking expectations in Lemma~\ref{lem:layer-cake} and substituting $\P(S_{k-1} \le 1 - u_m) \ge q_m$ (valid since $G(u_m)^2 - G(u_{m-1})^2 \ge 0$) gives
 \[
   \E\!\left[ G(1 - S_{k-1})^2 \, \ind_{S_{k-1} \le 1} \right]
-  \ge \sum_{m=1}^{M} \bigl( G(u_m)^2 - G(u_{m-1})^2 \bigr) q_m.
+  \ge \sum_{m=1}^{M} \bigl( G(u_m)^2 - G(u_{m-1})^2 \bigr) q_m
+  = G(u_M)^2 q_M + \sum_{m=1}^{M-1} G(u_m)^2 (q_m - q_{m+1}),
 \]
-Applying summation by parts and using $G(u_0)^2 = 0$ gives
-\[
-  \sum_{m=1}^{M} \bigl( G(u_m)^2 - G(u_{m-1})^2 \bigr) q_m
-  = G(u_M)^2 q_M + \sum_{m=1}^{M-1} G(u_m)^2 (q_m - q_{m+1}).
-\]
-Combining this identity with~\eqref{eq:mk-prob} establishes~\eqref{eq:mk-layer-cake-final}. Because $G(u_m)^2 \ge 0$, $q_M \ge 0$, and $q_m - q_{m+1} \ge 0$, every summand is non-negative and free of catastrophic cancellation when evaluated with outward-rounded lower endpoints of $G(u_m)^2$ and $q_m$ and upper endpoint of $\gamma_2$.
+using summation by parts and $G(u_0)^2 = 0$. Substituting into~\eqref{eq:mk-prob} and bounding $\P(S_k \le 1) \le P_{\mathrm{denom,hi}}$ yields~\eqref{eq:mk-layer-cake-final}. Since $q_m - q_{m+1} \ge 0$ and $G(u_m)^2 \ge 0$, every term is non-negative and cancellation-free in outward-rounded interval arithmetic.
 \end{proof}
 
-\section{Certified Rational Parameters for $H_2$, $H_3$, and $H_4$}
+\subsection{Denominator Tightening and Exact Non-Asymptotic Tilted Berry--Esseen Refinement}
 
-All sieve certificates are instantiated from exact Python \texttt{fractions.Fraction} parameters and evaluated in outward-rounded arbitrary-precision interval arithmetic using \texttt{mpmath.iv}.
+Taking $P_{\mathrm{denom,hi}} = 1$ and pure Chernoff tails in Theorem~\ref{thm:layer-cake-chernoff} already suffices for $H_3, H_4, H_5$ and the EH frontier. To tighten $H_2$ further on the standard simplex (from $k = 15{,}707$ down to $k = 13{,}451$), we refine both $P_{\mathrm{denom,hi}}$ and $q_m$ using Shevtsova's~\cite{Shevtsova2011} exact proven Berry--Esseen constant $C_{\mathrm{BE}} = 0.4748$ for i.i.d.\ random variables.
 
-\subsection{Certified $H_2$ Sieve Bound ($m = 3$, $k = 15{,}707$)}
+\begin{theorem}[Denominator-Tightened and Tilted Berry--Esseen Enclosures]\label{thm:tilted-be}
+Let $\mu, \sigma^2, \rho_3$ denote the mean, variance, and third absolute central moment of $X_1$, and let $\Phi$ denote the standard normal CDF.
+\begin{enumerate}
+  \item \textbf{Denominator tightening.} For $S_k = \sum_{i=1}^k X_i$,
+  \[
+    \P(S_k \le 1) \;\le\; P_{\mathrm{denom,hi}} := \min\!\left( 1,\; \Phi\!\left(\frac{1 - k\mu}{\sigma\sqrt{k}}\right) + \frac{C_{\mathrm{BE}} \, \rho_3}{\sigma^3 \sqrt{k}},\; \inf_{\eta > 0} e^{\eta} M_X(-\eta)^k \, R_{\mathrm{left}}(\eta) \right).
+  \]
+  \item \textbf{Exact non-asymptotic tilted Berry--Esseen (Bahadur--Rao) tail.} For any layer $u_m \in (0, T]$ and tilting exponent $\theta > 0$, let $\tilde{X}_1, \dots, \tilde{X}_n$ ($n = k - 1$) be i.i.d.\ with exponentially tilted density $\tilde{p}_\theta(t) := e^{\theta t} p(t) / M_X(\theta)$, mean $\tilde{\mu}_\theta$, variance $\tilde{\sigma}_\theta^2$, and third absolute central moment $\tilde{\rho}_{3,\theta}$. Put $a := \theta \tilde{\sigma}_\theta \sqrt{n}$, $z_0 := ((1 - u_m) - n \tilde{\mu}_\theta)/(\tilde{\sigma}_\theta \sqrt{n})$, and $\tilde{\epsilon}_\theta := C_{\mathrm{BE}} \tilde{\rho}_{3,\theta} / (\tilde{\sigma}_\theta^3 \sqrt{n})$. Then for every truncation point $z_1 \ge z_0$,
+  \begin{equation}\label{eq:tilted-be}
+    \P(S_n > 1 - u_m) \;\le\; e^{-\theta(1 - u_m)} M_X(\theta)^n \cdot R_{\mathrm{trunc}}(\theta, z_0, z_1),
+  \end{equation}
+  where
+  \[
+    R_{\mathrm{trunc}}(\theta, z_0, z_1) := e^{a z_0 + a^2/2}\bigl(\Phi(-(z_0 + a)) - \Phi(-(z_1 + a))\bigr) + e^{-a(z_1 - z_0)}\bigl(1 - \Phi(z_1)\bigr) + \tilde{\epsilon}_\theta \bigl(2 - e^{-a(z_1 - z_0)}\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
 
-Using the 192-layer layer-cake Chernoff bound of Theorem~\ref{thm:layer-cake-chernoff} (implemented in \texttt{src/hl1\_harness/piecewise\_h2\_pusher.py}) with the 1-pole specialization ($c = 0$) of $g(t) = e^{-B_1 t}(1 + A_1 t)^{-\beta_1} \ind_{[0, T]}(t)$, the truncation cutoff $T$ triples from $0.0403$ (single-step Chernoff) to $T = 0.1206788974$ while retaining over $99\%$ of the $J_k(F)$ mass. This reduces the certified tuple size from $k = 23{,}787$ to $k = 15{,}707$, yielding
+\begin{proof}
+Part~(1) combines the Berry--Esseen inequality with Shevtsova's constant $C_{\mathrm{BE}} = 0.4748$ and the left-tilted analogue of part~(2). For part~(2), exponential change of measure writes $\P(S_n > 1 - u_m) = e^{-\theta(1 - u_m)} M_X(\theta)^n \, \E[e^{-a(\tilde{Z}_n - z_0)} \ind_{\tilde{Z}_n > z_0}]$, where $\tilde{Z}_n = (\tilde{S}_n - n \tilde{\mu}_\theta)/(\tilde{\sigma}_\theta \sqrt{n})$. Integrating by parts on $(z_0, z_1]$, bounding $e^{-a(\tilde{Z}_n - z_0)} \le e^{-a(z_1 - z_0)}$ on $(z_1, \infty)$, and applying $|\P(\tilde{Z}_n \le z) - \Phi(z)| \le \tilde{\epsilon}_\theta$ yields~\eqref{eq:tilted-be}.
+\end{proof}
+
+Combining~\eqref{eq:tilted-be} with the un-tilted Berry--Esseen floor $q_m^{\mathrm{BE}} := \max(0, \Phi(((1 - u_m) - n\mu)/(\sigma\sqrt{n})) - \epsilon_{\mathrm{BE}}(0))$ and enforcing monotonicity tightens every layer tail by $2\times$--$4\times$ over raw Chernoff. Every evaluation of $\Phi(z)$ in \texttt{mpmath.iv} (\texttt{norm\_cdf\_iv}) is enclosed without cancellation via the strictly positive-term Kummer series
 \[
-  M_{15{,}707}(F) \ge 8.000021028468199 > 8
+  \operatorname{erf}(x) = \frac{2}{\sqrt{\pi}} e^{-x^2} \sum_{n=0}^{\infty} \frac{2^n x^{2n+1}}{(2n+1)!!}
 \]
-at working precision \texttt{dps = 45} with \texttt{n\_layers = 192} hybrid log+linear layers and \texttt{n\_lin = 512} subintervals.
+with a geometric tail remainder, paired with the elementary Mills ratio $\Phi(-x) \le e^{-x^2/2} / (\sqrt{2\pi}\,x)$ for large $x$.
 
-\subsection{Certified $H_3$ and $H_4$ Sieve Bounds ($m = 4, 5$)}
+\subsection{Certified Parameters, Sutherland Sieving, and Multi-Prime Tables}
 
-For $m = 4$ ($H_3$, threshold $M_k(F) > 12$) and $m = 5$ ($H_4$, threshold $M_k(F) > 16$), we certify the exponential-tilted ansatz $g(t) = e^{-Bt}(1 + At)^{-\beta}\ind_{[0,T]}(t)$ via outward-rounded \texttt{mpmath.iv} at \texttt{dps = 30} (implemented in \texttt{src/hl1\_harness/h3\_h4\_records.py}):
-\begin{itemize}
-  \item For $H_3$ ($k = 1{,}400{,}571$), we obtain $M_{1{,}400{,}571}(F) \ge 12.00000315585268 > 12$ (\texttt{n\_subintervals = 8192}, Chernoff tail upper enclosure $\texttt{tail\_hi} = 0.01291681887479484$). Taking the $1{,}400{,}571$ consecutive primes strictly exceeding $1{,}400{,}571$ (namely $[1{,}400{,}731, 24{,}010{,}123]$) gives an admissible tuple of diameter $22{,}609{,}392$, proving $H_3 \le 22{,}609{,}392$.
-  \item For $H_4$ ($k = 82{,}382{,}813$), we obtain $M_{82{,}382{,}813}(F) \ge 16.00010628259314 > 16$ (\texttt{n\_subintervals = 16384}, $\texttt{tail\_hi} = 0.01105600524678667$). Bounding the diameter of the $82{,}382{,}813$ consecutive primes strictly exceeding $82{,}382{,}813$ via explicit Rosser--Schoenfeld prime-counting bounds yields $H_4 \le 1{,}784{,}395{,}719$.
-\end{itemize}
-
-Table~\ref{tab:exact-params} lists the exact rational parameters and certified interval lower bounds for all three theorems.
+Table~\ref{tab:uncond-layercake} collects the exact certified parameters and outward-rounded \texttt{mpmath.iv} lower bounds establishing Theorem~\ref{thm:layercake-records}. For $H_2$ ($k = 13{,}451$), our multi-offset Sutherland greedy residue-avoidance sieve (\texttt{W = 143,140}, \texttt{x\_min = -74,570}, \texttt{cutoff = 200}) constructs an admissible $13{,}451$-tuple of diameter $142{,}464$ (improving by $-242$ over baseline Sutherland $142{,}706$), deterministically audited across all primes $p \le 13{,}451$ via \texttt{verify\_admissible\_large\_k} (\texttt{admissible = True}, \texttt{blocking\_primes = []}). For $H_3$ ($k = 921{,}594$), the $921{,}594$ consecutive primes strictly exceeding $921{,}594$ span $[921{,}733, 15{,}393{,}293]$, giving $H_3 \le 14{,}471{,}560$. For $H_4$ and $H_5$, explicit Rosser--Schoenfeld prime-counting bounds~\cite{RosserSchoenfeld1962} on the $k$ consecutive primes exceeding $k$ yield $H_4 \le 1{,}114{,}898{,}332$ and $H_5 \le 75{,}546{,}722{,}243$.
 
 \begin{table}[htbp]
   \centering
-  \caption{Exact rational parameters (\texttt{Fraction} inputs) and outward-rounded \texttt{mpmath.iv} certificates for $H_2$, $H_3$, and $H_4$ under Bombieri--Vinogradov ($\theta = 1/2$).}
-  \label{tab:exact-params}
+  \caption{Outward-rounded \texttt{mpmath.iv} (\texttt{dps = 45}) certificates for unconditional $H_2, H_3, H_4, H_5$ under Bombieri--Vinogradov ($\theta = 1/2$).}
+  \label{tab:uncond-layercake}
   \small
-  \begin{tabular}{@{}llll@{}}
+  \begin{tabular}{@{}lllll@{}}
     \toprule
-    Parameter & $H_2$ ($m = 3$, $> 8$) & $H_3$ ($m = 4$, $> 12$) & $H_4$ ($m = 5$, $> 16$) \\
+    Parameter & $H_2$ ($m=3$, $>8$) & $H_3$ ($m=4$, $>12$) & $H_4$ ($m=5$, $>16$) & $H_5$ ($m=6$, $>20$) \\
     \midrule
-    $k$ & $15{,}707$ & $1{,}400{,}571$ & $82{,}382{,}813$ \\
-    $A$ & $85513491 / 625$ & $343872901 / 20$ & $1342049591$ \\
-    $B$ & $461026999 / 20000000$ & $866016321 / 20000000$ & $6091196537 / 100000000$ \\
-    $\beta$ & $4929875029 / 5000000000$ & $499340327 / 500000000$ & $9993250747 / 10000000000$ \\
-    $T$ & $603394487 / 5000000000$ & $2579774141 / 100000000000$ & $374593067 / 20000000000$ \\
-    $\theta$ (Chernoff) & 192 per-layer exponents & $7725711953 / 100000000$ & $218281557 / 2000000$ \\
-    Discretization & \texttt{n\_layers=192, n\_lin=512} & \texttt{n\_subintervals=8192} & \texttt{n\_subintervals=16384} \\
-    Precision (\texttt{dps}) & $45$ & $30$ & $30$ \\
-    Certified $M_k(F) \ge$ & $8.000021028468199$ & $12.00000315585268$ & $16.00010628259314$ \\
-    Certified $H_{m-1} \le$ & $\mathbf{168{,}828}$ & $\mathbf{22{,}609{,}392}$ & $\mathbf{1{,}784{,}395{,}719}$ \\
+    $k$ & $13{,}451$ & $921{,}594$ & $52{,}609{,}988$ & $2{,}975{,}397{,}587$ \\
+    $A_1$ & $125956.1651$ & $293473536 / 25$ & $4364192424 / 5$ & $61090642050$ \\
+    $B_1$ & $21.53631676$ & $3536916927 / 10^8$ & $4858379473 / 10^8$ & $802308531 / 12500000$ \\
+    $\beta_1$ & $0.972824811$ & $497277751 / 5 \cdot 10^8$ & $9976381237 / 10^{10}$ & $4992844097 / 5 \cdot 10^9$ \\
+    $T$ & $0.1017380149$ & $8048260807 / 10^{11}$ & $36797509 / 625000000$ & $145771049 / 3125000000$ \\
+    Method & Denom-tight + tilted BE & 192-layer Chernoff & 192-layer Chernoff & 191-layer Chernoff \\
+    $M_k(F) \ge$ & $8.0000127853$ & $12.0000501586$ & $16.0000305881$ & $20.0000239742$ \\
+    Certified $H_{m-1} \le$ & $\mathbf{142{,}464}$ & $\mathbf{14{,}471{,}560}$ & $\mathbf{1{,}114{,}898{,}332}$ & $\mathbf{75{,}546{,}722{,}243}$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section{Sutherland Greedy Residue-Avoidance Sieving and Deterministic Verification}
+Under the Elliott--Halberstam conjecture ($\theta = 1$, threshold $M_k(F) > 2(m-1)$), Table~\ref{tab:eh-frontier} records the certified frontier of Corollary~\ref{cor:eh-frontier}.
 
-To convert $k = 15{,}707$ into an explicit bound on $H_2$, we require an admissible $15{,}707$-tuple $\mathcal{H} \subset \mathbb{Z}$ of minimal diameter. Naive prime-window tuples (taking $k$ consecutive primes $> k$) yield substantially larger diameters than greedy residue-avoidance sieves introduced by Schinzel--Sierpi\'nski and optimized by Sutherland~\cite{Polymath8b}.
+\begin{table}[htbp]
+  \centering
+  \caption{Conditional Elliott--Halberstam ($\theta = 1$) certified frontier via outward-rounded \texttt{mpmath.iv} layer-cake bounds and Sutherland admissible tuple compression.}
+  \label{tab:eh-frontier}
+  \begin{tabular}{@{}lrrrrl@{}}
+    \toprule
+    Bound & $m$ & Threshold $2(m-1)$ & Certified $k$ & Certified $M_k(F) \ge$ & Certified $H_{m-1} \le$ \\
+    \midrule
+    $H_2$ & $3$ & $4.0$ & $223$ & $4.0010687697$ & $\mathbf{1{,}452}$ (Sutherland, verified) \\
+    $H_3$ & $4$ & $6.0$ & $1{,}980$ & $6.0002761231$ & $\mathbf{17{,}146}$ (Sutherland, verified) \\
+    $H_4$ & $5$ & $8.0$ & $15{,}707$ & $8.0000210284$ & $\mathbf{168{,}828}$ (Sutherland, verified) \\
+    $H_5$ & $6$ & $10.0$ & $121{,}341$ & $10.0007859328$ & $\mathbf{1{,}645{,}652}$ (prime window) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-\subsection{Multi-Offset Sieving and Residue-Swap Polishing}
+\section{Formal Verification and Automated Analytic Number Theory Infrastructure}
 
-Starting from an integer interval $[x_{\min}, x_{\min} + W]$:
-\begin{enumerate}
-  \item \textbf{Small-prime greedy avoidance ($p \le \texttt{cutoff}$):} For each prime $p$ in increasing order up to a threshold \texttt{cutoff}, we select the residue class $r_p \in \{0, \dots, p-1\}$ minimizing the number of surviving integers congruent to $r_p \pmod p$, and delete all integers in that class.
-  \item \textbf{Medium-prime sieving ($\texttt{cutoff} < p \le k$):} For remaining primes $p \le k$, we delete the residue class $0 \pmod p$ (the symmetric Schinzel--Sierpi\'nski choice, which preserves primes in the window).
-  \item \textbf{Sliding window \& post-sieve polishing:} Among all surviving integers, we extract the shortest contiguous block of $k$ survivors. We further apply exact hit-count-based post-sieve residue-swap polishing over primes near \texttt{cutoff} and sweep over $(W, x_{\min}, \texttt{cutoff})$.
-\end{enumerate}
+Beyond the explicit prime-gap certificates above, \texttt{hl1-harness} integrates machine-checked formal verification and automated sieve/exponential-sum optimization tools:
 
-For $k = 15{,}707$, this pipeline yields the following progression:
 \begin{itemize}
-  \item Baseline \texttt{LargeKTupleCompressor().compress(15707)}: diameter $169{,}000$.
-  \item Upgraded \texttt{polish\_large\_k\_tuple(15707)}: diameter $168{,}878$ ($-122$ improvement).
-  \item Targeted multi-offset Sutherland sweep (\texttt{W = 169,500}, \texttt{x\_min = -82,250}, \texttt{cutoff = 250}): diameter $\mathbf{168{,}828}$ ($-172$ improvement over baseline Sutherland).
+  \item \textbf{Lean~4 inductive formalization and standalone certificates.} The algebraic core of the layer-cake summation-by-parts argument in Theorem~\ref{thm:layer-cake-chernoff} is formalized inductively in Lean~4, proving the exact telescoping identity (\texttt{summation\_by\_parts\_eq}) and non-negativity of the rearranged sum (\texttt{sbp\_nonneg} and \texttt{diffSum\_nonneg}) without external axioms. In addition, the repository exports standalone, Mathlib-free, \texttt{sorry}-free Lean~4 certificates for admissible tuples (e.g., \texttt{admissible\_k50\_d246.lean} verifying $H(50) \le 246$ via \texttt{decide}) and exact rational cross-multiplication gap inequalities in \texttt{results/phase6/lean\_tuples/} and \texttt{results/phase6/lean\_gaps/}, all compiled by \texttt{lean} on every push in GitHub Actions CI.
+  \item \textbf{4D Harman Buchstab linear programming (\texttt{HiGHS}).} For prime-detecting sieve problems (short-interval primes $p \in [x, x + x^\theta]$, Chen's theorem $p + 2 = P_2$, and dispersion-coupled Harman sieves~\cite{Harman2007}), \texttt{src/hl1\_harness/harman\_lp\_4d.py} implements vectorized 4D Buchstab quadrature satisfying the exact 3D $\to$ 4D Buchstab recursion identity, audits all $2^4 - 1 = 15$ non-empty subproduct sums against Z3-certified Type~II bilinear windows, and solves a global continuous linear program via \texttt{HiGHS} (\texttt{scipy.optimize.linprog}) subject to nested packing constraints $w_{c_2} + w_{c_3} + w_{c_4} \le 1$.
+  \item \textbf{Symbolic van der Corput / Bourgain exponent-pair Pareto hull.} To supply rigorous Type~I/II arithmetic information, \texttt{src/hl1\_harness/exponent\_pair\_engine.py} performs exact rational closure over classical van der Corput $A$- and $B$-processes together with Bourgain's~\cite{Bourgain2017} decoupling exponent pairs, maintaining the exact convex Pareto frontier for automated short-interval and zero-density optimization.
 \end{itemize}
 
-\subsection{Deterministic Admissibility and Lean~4 Verification}
-
-Every candidate tuple is audited independently of its construction by \texttt{verify\_admissible\_large\_k}, which enumerates all primes $p \le k$ via an exact sieve of Eratosthenes and checks explicitly that the set of residues $\{h \bmod p : h \in \mathcal{H}\}$ has cardinality strictly less than $p$. For our winning $k = 15{,}707$ tuple of diameter $168{,}828$, this check confirms \texttt{admissible = True} with \texttt{blocking\_primes = []} across all primes $p \le 15{,}707$, establishing
-\[
-  H(15{,}707) \le 168{,}828.
-\]
-In addition, our verification suite exports standalone, Mathlib-free, \texttt{sorry}-free Lean~4 certificates for small and moderate admissible tuples (e.g., \texttt{admissible\_k50\_d246.lean} verifying $H(50) \le 246$ via \texttt{decide}) as well as exact rational cross-multiplication sieve-threshold certificates in \texttt{results/phase6/lean\_tuples/} and \texttt{results/phase6/lean\_gaps/}.
+\begin{remark}[Honesty Regarding the Selberg Parity Barrier]
+Every module in \texttt{hl1-harness} explicitly enforces the Selberg parity barrier. Neither multidimensional Maynard--Tao sieve optimization, nor 4D Harman Buchstab linear programming, nor improved exponent pairs can circumvent the parity obstruction to prove the Twin Prime Conjecture ($H_1 = 2$) or Goldbach's conjecture without fundamentally new bilinear or sign-cancellation input beyond current sieve theory. Accordingly, we make no claim of resolving Twin Primes; our verified bounds strictly quantify what classical Bombieri--Vinogradov ($\theta < 1/2$) and Elliott--Halberstam ($\theta = 1$) achieve for multi-prime gaps $H_r$.
+\end{remark}
 
 \section{Reproducibility and Continuous Integration}
 
-The complete codebase, interval certifiers, admissible tuple constructors, Lean~4 certificates, and automated test suite are publicly available at:
+The complete codebase, FLINT/Arb and \texttt{mpmath.iv} certifiers, admissible tuple witnesses, Lean~4 formalizations, and automated test suite are publicly available at:
 \begin{center}
   \url{https://github.com/hoodbroskillson/hl1-harness}
 \end{center}
-All computational claims in this paper can be independently re-verified from scratch using Python~3.12 and \texttt{uv}:
+To independently re-verify the flagship classical-BV certificate $H_2 \le 30{,}634$ from the repository root (Python~3.12 and \texttt{python-flint==0.8.0}):
+\begin{verbatim}
+uv run --no-project --with python-flint==0.8.0 python results/classical-bv-30634/certificate.py
+\end{verbatim}
+To re-verify the entire Python test suite---including all outward-rounded \texttt{mpmath.iv} layer-cake certificates ($H_2, H_3, H_4, H_5$ and the EH frontier), Z3 Type~II audits, 4D Harman LP checks, and Lean~4 verification tests:
 \begin{verbatim}
 uv sync --extra dev
-uv run pytest -v
-uv run pytest tests/test_phase8_h2_push.py -v
-uv run pytest tests/test_phase8_h3_h4.py -v
-uv run pytest tests/test_phase5_lean.py -v
+uv run pytest
 \end{verbatim}
-Every push and pull request to the repository triggers a GitHub Actions workflow (\texttt{.github/workflows/verify.yml}) with two independent verification jobs: \texttt{python-verify} (executing the full \texttt{pytest} suite including all \texttt{mpmath.iv} and Z3 certificates) and \texttt{lean4-verify} (compiling every standalone \texttt{.lean} certificate in \texttt{results/phase6/lean\_tuples/} and \texttt{results/phase6/lean\_gaps/} with \texttt{lean} and running the real-Lean test suite).
+Every push and pull request triggers the GitHub Actions workflow (\texttt{.github/workflows/verify.yml}) with two independent verification jobs: \texttt{python-verify} (running the full \texttt{pytest} suite) and \texttt{lean4-verify} (compiling every standalone \texttt{.lean} certificate with \texttt{lean} and executing the Lean test suite).
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 
 \bibitem{Zhang2014}
 Y.~Zhang,
@@ -350,6 +421,31 @@ Research in the Mathematical Sciences \textbf{1} (2014), Article~12.
 J.~Stadlmann,
 \emph{On primes in arithmetic progressions to smooth moduli},
 arXiv:2309.00425 (2023).
+
+\bibitem{Shevtsova2011}
+I.~G.~Shevtsova,
+\emph{An improvement of convergence rate estimates in the Lyapunov theorem},
+Dokl.\ Math.\ \textbf{82} (2010), no.~3, 862--864; see also arXiv:1111.6554 (2011).
+
+\bibitem{RosserSchoenfeld1962}
+J.~B.~Rosser and L.~Schoenfeld,
+\emph{Approximate formulas for some functions of prime numbers},
+Illinois J.\ Math.\ \textbf{6} (1962), 64--94.
+
+\bibitem{Harman2007}
+G.~Harman,
+\emph{Prime-Detecting Sieves},
+London Mathematical Society Monographs Series, vol.~33, Princeton University Press, 2007.
+
+\bibitem{Bourgain2017}
+J.~Bourgain,
+\emph{Decoupling, exponential sums and the Riemann zeta function},
+J.\ Amer.\ Math.\ Soc.\ \textbf{30} (2017), no.~1, 205--224.
+
+\bibitem{Kapila2026}
+V.~Kapila,
+\emph{Bounded gaps between three primes},
+preprint, \url{https://hexagonmath.org/pdf/2610.00419v2}.
 
 \end{thebibliography}
 

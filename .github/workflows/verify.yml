@@ -49,8 +49,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          shopt -s nullglob
           count=0
-          for f in results/phase6/lean_tuples/*.lean results/phase6/lean_gaps/*.lean; do
+          for f in results/phase6/lean_tuples/*.lean results/phase6/lean_gaps/*.lean results/phase12/lean_3409/*.lean; do
             echo "Verifying $f ..."
             lean "$f"
             count=$((count + 1))
@@ -71,3 +72,26 @@ jobs:
         run: |
           uv run pytest tests/test_phase5_lean.py -v
           uv run pytest tests/test_phase11_alpha_evolve_lean.py -v
+
+  flint-arb-verify:
+    name: FLINT/Arb H_2 <= 30,634 Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Run FLINT/Arb self-tests
+        run: uv run --no-project --with python-flint==0.8.0 python results/classical-bv-30634/selftest.py
+
+      - name: Verify FLINT/Arb H_2 <= 30,634 certificate
+        run: uv run --no-project --with python-flint==0.8.0 python results/classical-bv-30634/certificate.py
+
+      - name: Verify classical standard-simplex barrier calculation
+        run: uv run --no-project --with python-flint==0.8.0 python results/classical-bv-30634/barrier.py
