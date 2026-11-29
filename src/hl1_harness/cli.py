@@ -7,8 +7,10 @@ import json
 import sys
 
 from hl1_harness.bilinear_oracle import WeightSpec
-from hl1_harness.campaign_runner import CampaignConfig, ResearchCampaignRunner
+from hl1_harness.campaign_runner import CampaignConfig, ObstructionGraph, ResearchCampaignRunner
+from hl1_harness.cegis_synthesizer import CEGISTrackBBackend
 from hl1_harness.circle_method import CircleMethodConfig
+from hl1_harness.cross_route_synthesizer import CrossRouteSynthesizer
 from hl1_harness.dichotomy_checker import (
     DichotomyClaim,
     cheating_case_a_preset,
@@ -17,6 +19,7 @@ from hl1_harness.dichotomy_checker import (
 )
 from hl1_harness.dispersion_axioms import DispersionClaim
 from hl1_harness.exponent_checker import ProofStepClaim
+from hl1_harness.functional_sieve_evolver import FunctionalSieveEvolver
 from hl1_harness.harman_sieve import HarmanSieveEvaluator
 from hl1_harness.harness import HL1Harness
 from hl1_harness.lean_export import (
@@ -24,6 +27,8 @@ from hl1_harness.lean_export import (
     export_witness_record_lean,
     verify_lean_certificate,
 )
+from hl1_harness.lemma_planner import BackwardChainingLemmaPlanner
+from hl1_harness.meta_obstruction_miner import MetaObstructionMiner, benchmark_search_compression
 from hl1_harness.multi_prime_gaps import render_multi_prime_markdown
 from hl1_harness.symbolic_search import (
     BilinearIdentitySearcher,
@@ -305,6 +310,63 @@ def build_parser() -> argparse.ArgumentParser:
     p_mpg.add_argument("--export-lean-dir", type=str, default=None)
     p_mpg.add_argument("--seed", type=int, default=42)
     p_mpg.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    # --- Phase 10: Novel Thought-Pattern Engines ---
+    p_ef = sub.add_parser(
+        "evolve-functional",
+        help="Phase 10: AlphaEvolve-style functional-space sieve evolution with mpmath.iv certification.",
+    )
+    p_ef.add_argument("--k", type=int, required=True)
+    p_ef.add_argument("--m", type=int, default=3)
+    p_ef.add_argument("--theta", type=float, default=0.5)
+    p_ef.add_argument("--generations", type=int, default=6)
+    p_ef.add_argument("--seed", type=int, default=42)
+    p_ef.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    p_cegis = sub.add_parser(
+        "cegis-track-b",
+        help="Phase 10: Run Track B with Z3 UNSAT-core & adversarial-counterexample CEGIS backend.",
+    )
+    p_cegis.add_argument("--goal", type=str, required=True)
+    p_cegis.add_argument("--max-rounds", type=int, default=5)
+    p_cegis.add_argument("--strict-unconditional", action="store_true")
+    p_cegis.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    p_plan = sub.add_parser(
+        "plan-lemmas",
+        help="Phase 10: Backward-chaining beam search for minimum missing analytic lemmas.",
+    )
+    p_plan.add_argument(
+        "--goal",
+        choices=["twin_primes", "chen_P2", "short_interval_0525", "dichotomy_closure", "prime_gap_k"],
+        required=True,
+    )
+    p_plan.add_argument("--beam-width", type=int, default=4)
+    p_plan.add_argument("--max-depth", type=int, default=3)
+    p_plan.add_argument("--graph", type=str, default=None)
+    p_plan.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    p_cr = sub.add_parser(
+        "cross-route",
+        help="Phase 10: Cross-route synthesis (dispersion->Harman3D/dichotomy/Goldbach & Chowla->mollifier).",
+    )
+    p_cr.add_argument(
+        "--regimes",
+        nargs="+",
+        default=["BFI_bilinear", "Polymath8a_TypeI_II_III", "Maynard_trilinear_AP"],
+    )
+    p_cr.add_argument("--chowla-x", type=int, default=2048)
+    p_cr.add_argument("--graph", type=str, default=None)
+    p_cr.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    p_mine = sub.add_parser(
+        "mine-obstructions",
+        help="Phase 10: Mine obstructions.jsonl / campaign_graph.json into dead-end invariants & safe operators.",
+    )
+    p_mine.add_argument("--graph", type=str, default="campaign_graph.json")
+    p_mine.add_argument("--benchmark", action="store_true", help="Also run search-space compression benchmark.")
+    p_mine.add_argument("--seed", type=int, default=42)
+    p_mine.add_argument("--format", choices=["json", "markdown"], default="json")
 
     return parser
 
@@ -623,6 +685,97 @@ def main(argv: list[str] | None = None) -> int:
             print(render_multi_prime_markdown(res))
         else:
             print(json.dumps(res, indent=2))
+        return 0
+
+    if args.command == "evolve-functional":
+        evolver = FunctionalSieveEvolver()
+        report = evolver.evolve(
+            k=args.k,
+            m=args.m,
+            theta=args.theta,
+            generations=args.generations,
+            seed=args.seed,
+        )
+        if args.format == "markdown":
+            print(report.render_markdown())
+        else:
+            print(json.dumps(report.to_dict(), indent=2))
+        return 0
+
+    if args.command == "cegis-track-b":
+        backend = CEGISTrackBBackend()
+        loop = ObstructionDrivenProofLoop(
+            harness=harness,
+            backend=backend,
+            strict_unconditional=args.strict_unconditional,
+        )
+        run_res = loop.run(goal=args.goal, max_rounds=args.max_rounds)
+        if args.format == "markdown":
+            print(backend.render_markdown())
+        else:
+            print(
+                json.dumps(
+                    {"track_b": run_res.to_dict(), "cegis": backend.to_dict()},
+                    indent=2,
+                )
+            )
+        return 0 if run_res.accepted else 1
+
+    if args.command == "plan-lemmas":
+        graph = ObstructionGraph(args.graph) if args.graph else ObstructionGraph()
+        planner = BackwardChainingLemmaPlanner(
+            graph=graph,
+            beam_width=args.beam_width,
+            max_depth=args.max_depth,
+        )
+        plan_res = planner.plan(args.goal)
+        if args.graph:
+            graph.save()
+        if args.format == "markdown":
+            print(plan_res.render_markdown())
+        else:
+            print(json.dumps(plan_res.to_dict(), indent=2))
+        return 0
+
+    if args.command == "cross-route":
+        graph = ObstructionGraph(args.graph) if args.graph else ObstructionGraph()
+        synth = CrossRouteSynthesizer(graph=graph)
+        report = synth.run(regimes=args.regimes, chowla_x=args.chowla_x)
+        if args.graph:
+            graph.save()
+        if args.format == "markdown":
+            print(report.render_markdown())
+        else:
+            print(json.dumps(report.to_dict(), indent=2))
+        return 0
+
+    if args.command == "mine-obstructions":
+        miner = MetaObstructionMiner()
+        if args.ledger:
+            from pathlib import Path
+
+            if Path(args.ledger).exists():
+                miner.ingest_ledger(args.ledger)
+        if args.graph:
+            from pathlib import Path
+
+            if Path(args.graph).exists():
+                miner.ingest_graph_file(args.graph)
+        report = miner.mine()
+        bench = (
+            benchmark_search_compression(report.invariants, seed=args.seed)
+            if args.benchmark
+            else None
+        )
+        if args.format == "markdown":
+            print(report.render_markdown())
+            if bench is not None:
+                print("\n" + bench.render_markdown())
+        else:
+            payload = {"mining": report.to_dict()}
+            if bench is not None:
+                payload["benchmark"] = bench.to_dict()
+            print(json.dumps(payload, indent=2))
         return 0
 
     return 1
