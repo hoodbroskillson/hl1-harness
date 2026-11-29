@@ -5,6 +5,8 @@
 
 Verification kernel, evolutionary sieve/tuple search engine, and outward-rounded interval-arithmetic certifier for **First Hardy–Littlewood** and **bounded gaps between primes** research.
 
+**Three primes within 30,634.** An enlarged-simplex sieve witness at $k=3{,}409$ clears the threshold of 8 using classical Bombieri–Vinogradov. The standalone Arb checker verifies the sieve bound and the admissibility of the tuple. [Certificate, proof, and reproduction command](results/classical-bv-30634/README.md)
+
 > **Highlighted Computer-Verified Results (Phase 9):** Using classical Bombieri–Vinogradov ($\theta = 1/2$), Maynard (2015) Theorem 4.1, outward-rounded `mpmath.iv` interval arithmetic (Tilted Berry–Esseen / Layer-Cake Chernoff + denominator tightening), and deterministically verified multi-offset Sutherland admissible tuples, this repo certifies:
 >
 > - **$H_2 = \liminf_{n \to \infty} (p_{n+2} - p_n) \le 142{,}464$** ($k = 13{,}451$, $M_{13451} \ge 8.00001278 > 8$; **−64.2%** vs. Polymath8b's `398,130` and Stadlmann's `396,506`) — [results/phase9/h2_denom_tight_certificate.md](results/phase9/h2_denom_tight_certificate.md)
