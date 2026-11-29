@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 
+from hl1_harness.alpha_evolve_lean import AlphaEvolveOrchestrator
 from hl1_harness.bilinear_oracle import WeightSpec
 from hl1_harness.campaign_runner import CampaignConfig, ObstructionGraph, ResearchCampaignRunner
 from hl1_harness.cegis_synthesizer import CEGISTrackBBackend
@@ -19,7 +20,10 @@ from hl1_harness.dichotomy_checker import (
 )
 from hl1_harness.dispersion_axioms import DispersionClaim
 from hl1_harness.exponent_checker import ProofStepClaim
+from hl1_harness.exponent_pair_engine import ExponentPairEngine
+from hl1_harness.fast_tuple_engine import sweep_fast_tuples
 from hl1_harness.functional_sieve_evolver import FunctionalSieveEvolver
+from hl1_harness.harman_lp_4d import HarmanLPSolver
 from hl1_harness.harman_sieve import HarmanSieveEvaluator
 from hl1_harness.harness import HL1Harness
 from hl1_harness.lean_export import (
@@ -29,6 +33,7 @@ from hl1_harness.lean_export import (
 )
 from hl1_harness.lemma_planner import BackwardChainingLemmaPlanner
 from hl1_harness.meta_obstruction_miner import MetaObstructionMiner, benchmark_search_compression
+from hl1_harness.radial_smooth_certifier import certify_stadlmann_h2_record
 from hl1_harness.multi_prime_gaps import render_multi_prime_markdown
 from hl1_harness.symbolic_search import (
     BilinearIdentitySearcher,
@@ -367,6 +372,47 @@ def build_parser() -> argparse.ArgumentParser:
     p_mine.add_argument("--benchmark", action="store_true", help="Also run search-space compression benchmark.")
     p_mine.add_argument("--seed", type=int, default=42)
     p_mine.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    # --- Phase 11: KAIOKEN x100 (Tier 1 & Tier 2) Engines ---
+    p_stad = sub.add_parser(
+        "stadlmann-h2",
+        help="Phase 11: Radial-tilted / smooth-moduli (theta=0.525) outward-rounded H_2 record certifier.",
+    )
+    p_stad.add_argument("--k", type=int, default=9150)
+    p_stad.add_argument("--rho", type=float, default=0.0)
+    p_stad.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    p_lp4 = sub.add_parser(
+        "harman-lp-4d",
+        help="Phase 11: Global 2D/3D/4D Harman Buchstab HiGHS LP solver for short intervals.",
+    )
+    p_lp4.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    p_ft = sub.add_parser(
+        "fast-tuples",
+        help="Phase 11: Bit-packed uint64 vectorized Sutherland sieve + incremental tabu polisher.",
+    )
+    p_ft.add_argument("--ks", nargs="+", type=int, default=[50, 100, 500, 2000])
+    p_ft.add_argument("--seed", type=int, default=42)
+    p_ft.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    p_ep = sub.add_parser(
+        "exponent-pairs",
+        help="Phase 11: Symbolic van der Corput A/B + Bourgain Pareto hull & Z3 spectral/Kloosterman engine.",
+    )
+    p_ep.add_argument("--max-depth", type=int, default=4)
+    p_ep.add_argument("--spectral", choices=["kim_sarnak", "selberg"], default="kim_sarnak")
+    p_ep.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    p_ae = sub.add_parser(
+        "alpha-evolve",
+        help="Phase 11: Closed-loop AlphaEvolve (Z3 + Adversarial + mpmath.iv + Core Lean 4 Layer-Cake).",
+    )
+    p_ae.add_argument("--k", type=int, default=105)
+    p_ae.add_argument("--m", type=int, default=2)
+    p_ae.add_argument("--theta", type=float, default=0.5)
+    p_ae.add_argument("--rounds", type=int, default=3)
+    p_ae.add_argument("--format", choices=["json", "markdown"], default="json")
 
     return parser
 
@@ -776,6 +822,57 @@ def main(argv: list[str] | None = None) -> int:
             if bench is not None:
                 payload["benchmark"] = bench.to_dict()
             print(json.dumps(payload, indent=2))
+        return 0
+
+    if args.command == "stadlmann-h2":
+        report = certify_stadlmann_h2_record(k=args.k, rho=args.rho)
+        if args.format == "markdown":
+            print(report.render_markdown())
+        else:
+            print(json.dumps(report.to_dict(), indent=2))
+        return 0
+
+    if args.command == "harman-lp-4d":
+        solver = HarmanLPSolver()
+        res = solver.run_short_interval_benchmark()
+        if args.format == "markdown":
+            print(res.get("markdown", json.dumps(res, indent=2)))
+        else:
+            print(json.dumps(res, indent=2))
+        return 0
+
+    if args.command == "fast-tuples":
+        bench = sweep_fast_tuples(k_values=args.ks, seed=args.seed)
+        if args.format == "markdown":
+            print(bench.render_markdown())
+        else:
+            print(json.dumps(bench.to_dict(), indent=2))
+        return 0
+
+    if args.command == "exponent-pairs":
+        engine = ExponentPairEngine()
+        report = engine.run_deduction(
+            max_depth=args.max_depth,
+            spectral_assumption=args.spectral,
+        )
+        if args.format == "markdown":
+            print(report.render_markdown())
+        else:
+            print(json.dumps(report.to_dict(), indent=2))
+        return 0
+
+    if args.command == "alpha-evolve":
+        orch = AlphaEvolveOrchestrator()
+        report = orch.run(
+            k=args.k,
+            m=args.m,
+            theta=args.theta,
+            rounds=args.rounds,
+        )
+        if args.format == "markdown":
+            print(report.render_markdown())
+        else:
+            print(json.dumps(report.to_dict(), indent=2))
         return 0
 
     return 1
