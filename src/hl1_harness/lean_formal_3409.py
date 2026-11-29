@@ -679,6 +679,7 @@ def export_lp_weak_duality_lean(
         "        have h2 : dot (a :: us) [] = 0 := rfl",
         "        have h3 : dot (b :: vs) [] = 0 := rfl",
         "        rw [h1, h2, h3]",
+        "        rfl",
         "      | cons c xs =>",
         "        have h1 : dot (vecAdd (a :: us) (b :: vs)) (c :: xs) =",
         "            (a + b) * c + dot (vecAdd us vs) xs := rfl",
