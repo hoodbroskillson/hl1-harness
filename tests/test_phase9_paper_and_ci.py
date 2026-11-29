@@ -155,6 +155,48 @@ def test_paper_contains_layer_cake_proof_structure() -> None:
         assert infra_token in tex, f"Missing infrastructure token {infra_token!r} in paper/main.tex"
 
 
+def test_paper_contains_phase12_and_phase13_sync() -> None:
+    tex = PAPER_PATH.read_text(encoding="utf-8")
+
+    # Phase 12/13 2D enlarged-simplex multi-prime records & Sutherland-tightened H_3
+    for token in (
+        "2{,}652{,}034",
+        "2{,}794{,}858",
+        "198{,}500",
+        "12.000992",
+        "218{,}198{,}956",
+        "11{,}150{,}000",
+        "16.001460",
+        "14{,}732{,}257{,}215",
+        "620{,}000{,}000",
+        "20.001219",
+        "24{,}797{,}814",
+        "1/1024",
+        "1/2048",
+        "1/4096",
+        "2{,}652{,}500",
+        "-1{,}201{,}250",
+        "15{,}000",
+    ):
+        assert token in tex, f"Missing Phase 12/13 record token {token!r} in paper/main.tex"
+
+    # Phase 12 exact interval + rational-dual 4D Harman LP and Core Lean 4 certificates
+    for cert_token in (
+        "admissible\\_k3409\\_d30634.lean",
+        "lp\\_dual\\_certificate.lean",
+        "certified\\_harman\\_lp.py",
+        "arb\\_enlarged\\_simplex.py",
+        "h3\\_sutherland\\_tighten.py",
+        "0.525",
+        "P_2",
+        "net\\_hi",
+        "0.46700",
+        "0.20806",
+        "-4.77147",
+    ):
+        assert cert_token in tex, f"Missing Phase 12/13 certifier token {cert_token!r} in paper/main.tex"
+
+
 # ---------------------------------------------------------------------------
 # 2. .github/workflows/verify.yml checks
 # ---------------------------------------------------------------------------

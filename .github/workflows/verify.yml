@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           count=0
-          for f in results/phase6/lean_tuples/*.lean results/phase6/lean_gaps/*.lean results/phase12/lean_3409/*.lean; do
+          for f in results/phase6/lean_tuples/*.lean results/phase6/lean_gaps/*.lean results/phase12/lean_3409/*.lean results/phase13/lean_h2_barrier/*.lean; do
             echo "Verifying $f ..."
             lean "$f"
             count=$((count + 1))

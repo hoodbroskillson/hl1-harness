@@ -7,20 +7,20 @@ Verification kernel, evolutionary sieve/tuple search engine, and outward-rounded
 
 **Three primes within 30,634.** An enlarged-simplex sieve witness at $k=3{,}409$ clears the threshold of 8 using classical Bombieri–Vinogradov. The standalone Arb checker verifies the sieve bound and the admissibility of the tuple. [Certificate, proof, and reproduction command](results/classical-bv-30634/README.md)
 
-> **Highlighted Computer-Verified Results (Phase 12 — Classical Bombieri–Vinogradov $\theta < 1/2$):**
+> **Highlighted Computer-Verified Results (Phase 13 KAIOKEN x200 — Classical Bombieri–Vinogradov $\theta < 1/2$):**
 > Using Polymath8b Theorem 26(i) ($\varepsilon$-enlarged simplex), 2D $(\max t_i, \sum t_i)$ periodized-DFT outward-rounded enclosures (`flint.arb` / `mpmath.iv`), exact rational primal/dual LP certification, and zero-Mathlib Core Lean 4 proofs verified in CI:
 >
-> - **$H_2 = \liminf_{n \to \infty} (p_{n+2} - p_n) \le 30{,}634$** ($k = 3{,}409$, $M_{3409,\varepsilon} \ge 8.0000705745 > 8$, FLINT/Arb + Core Lean 4 tuple admissibility) — [results/classical-bv-30634/README.md](results/classical-bv-30634/README.md), [results/phase12/lean_3409/admissible_k3409_d30634.lean](results/phase12/lean_3409/admissible_k3409_d30634.lean)
-> - **$H_3 = \liminf_{n \to \infty} (p_{n+3} - p_n) \le 2{,}794{,}858$** ($k = 198{,}500$, $M_{k,\varepsilon} \ge 12.000992 > 12$; **5.18× smaller** than Phase 9's `14,471,560`) — [results/phase12/arb_h3_h4_h5_certificates.md](results/phase12/arb_h3_h4_h5_certificates.md)
-> - **$H_4 = \liminf_{n \to \infty} (p_{n+4} - p_n) \le 218{,}198{,}956$** ($k = 11{,}150{,}000$, $M_{k,\varepsilon} \ge 16.001460 > 16$; **5.11× smaller** than Phase 9's `1,114,898,332`) — [results/phase12/arb_h3_h4_h5_certificates.md](results/phase12/arb_h3_h4_h5_certificates.md)
-> - **$H_5 = \liminf_{n \to \infty} (p_{n+5} - p_n) \le 14{,}732{,}257{,}215$** ($k = 620{,}000{,}000$, $M_{k,\varepsilon} \ge 20.001219 > 20$; **5.13× smaller** than Phase 9's `75,546,722,243`) — [results/phase12/arb_h3_h4_h5_certificates.md](results/phase12/arb_h3_h4_h5_certificates.md)
-> - **Interval & Exact-Rational-Dual 4D Harman LP:** Certified positive net density for short-interval primes (`BHP 0.525`, `Bourgain_2017+kim_sarnak/selberg`) and Chen $p+2=P_2$, plus exact rational dual certification of the Twin Primes parity-barrier upper bound (`net_hi < 0`) + Core Lean 4 inductive LP weak duality — [results/phase12/certified_harman_lp_report.md](results/phase12/certified_harman_lp_report.md), [results/phase12/lean_3409/lp_dual_certificate.lean](results/phase12/lean_3409/lp_dual_certificate.lean)
-> - **Conditional EH Frontier & arXiv Preprint:** $H_2 \le 1{,}452$, $H_3 \le 17{,}146$, $H_4 \le 168{,}828$, $H_5 \le 1{,}645{,}652$ — [paper/main.tex](paper/main.tex), [results/phase9/eh_geh_frontier_report.md](results/phase9/eh_geh_frontier_report.md)
+> - **$H_2 = \liminf_{n \to \infty} (p_{n+2} - p_n) \le 30{,}628$** ($k = 3{,}408$, $M_{3408,9/2048} \ge 8.00000874 > 8$; beating `30,634` at $k=3{,}409$, whose FLINT/Arb certificate + Core Lean 4 `admissible_k3409_d30634.lean` both pass CI) — [results/phase13/h2_kaioken_push_report.md](results/phase13/h2_kaioken_push_report.md), [results/classical-bv-30634/README.md](results/classical-bv-30634/README.md)
+> - **$H_2 \le 10{,}000$ Formal Barrier & Crossing:** Proved $k_{\max}(10{,}000) = 1{,}498$ and $\theta_{\min}^{\text{std}}(10{,}000) \ge 0.546689$ (ruling out standard-simplex full-tuple proofs under both classical BV `0.50` and Stadlmann `0.525`); certified **$H_2 \le 9{,}996 < 10{,}000$** ($k = 1{,}223$) at **$\theta^* = 0.571444$** and **$H_2 \le 276$ under EH** ($\theta < 1$, $k = 54$) — [results/phase13/h2_10k_barrier_proof.md](results/phase13/h2_10k_barrier_proof.md), [results/phase13/pair_penalty_h2_push.md](results/phase13/pair_penalty_h2_push.md)
+> - **$H_3 = \liminf_{n \to \infty} (p_{n+3} - p_n) \le 2{,}652{,}034$** ($k = 198{,}500$, $M_{k,\varepsilon} \ge 12.000992 > 12$, asymmetric Sutherland compression; **9.35× smaller** than Polymath8b's `24,797,814`) — [results/phase13/h3_sutherland_certificate.md](results/phase13/h3_sutherland_certificate.md)
+> - **$H_4 = \liminf_{n \to \infty} (p_{n+4} - p_n) \le 218{,}198{,}956$** ($k = 11{,}150{,}000$, $M_{k,\varepsilon} \ge 16.001460 > 16$; **6.56× smaller** than Polymath8b) — [results/phase12/arb_h3_h4_h5_certificates.md](results/phase12/arb_h3_h4_h5_certificates.md)
+> - **$H_5 = \liminf_{n \to \infty} (p_{n+5} - p_n) \le 14{,}732{,}257{,}215$** ($k = 620{,}000{,}000$, $M_{k,\varepsilon} \ge 20.001219 > 20$; **~6× smaller** than Polymath8b) — [results/phase12/arb_h3_h4_h5_certificates.md](results/phase12/arb_h3_h4_h5_certificates.md)
+> - **Interval & Exact-Rational-Dual 4D Harman LP + Core Lean 4 Proofs:** Certified short-interval primes (`BHP 0.525`), Chen $p+2=P_2$, and Twin Primes parity-barrier dual bound (`net_hi < 0`), plus Core Lean 4 inductive proofs of `lp_weak_duality`, `farkas_primal_infeasible`, and `long_pair_indicator_bound` — [results/phase12/certified_harman_lp_report.md](results/phase12/certified_harman_lp_report.md), [results/phase13/lean_h2_barrier/long_pair_lemma.lean](results/phase13/lean_h2_barrier/long_pair_lemma.lean), [paper/main.tex](paper/main.tex)
 >
-> Reproduce the flagship FLINT/Arb certificate and full Phase 12 suite with:
+> Reproduce the flagship FLINT/Arb certificate and Phase 13 suite with:
 > ```bash
 > uv run --no-project --with python-flint==0.8.0 python results/classical-bv-30634/certificate.py
-> uv run pytest -k "phase12" -v
+> uv run pytest -k "phase13" -v
 > ```
 
 ## Components
