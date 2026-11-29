@@ -158,6 +158,18 @@ def _build_admissible_tuple_block(
             "",
             f"def {witness_def_name} : List (Int × Int) := {_format_lean_pair_list(witnesses)}",
             "",
+        ]
+    )
+    if len(unique_h) >= 64:
+        lines.extend(
+            [
+                "set_option maxRecDepth 100000",
+                "set_option maxHeartbeats 4000000",
+                "",
+            ]
+        )
+    lines.extend(
+        [
             f"theorem {theorem_name} :",
             f"    allAvoidedOk {tuple_def_name} {witness_def_name} = true := by",
             "  decide",

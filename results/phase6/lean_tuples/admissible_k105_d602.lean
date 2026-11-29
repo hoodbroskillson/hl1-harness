@@ -15,6 +15,9 @@ def H_tuple : List Int := [0, 2, 6, 12, 20, 24, 26, 30, 36, 42, 44, 50, 56, 62, 
 
 def avoided_witnesses : List (Int × Int) := [(2, 1), (3, 1), (5, 3), (7, 4), (11, 10), (13, 8), (17, 14), (19, 3), (23, 5), (29, 23), (31, 9), (37, 33), (41, 7), (43, 15), (47, 17), (53, 4), (59, 9), (61, 13), (67, 7), (71, 17), (73, 4), (79, 7), (83, 18), (89, 10), (97, 3), (101, 9), (103, 3)]
 
+set_option maxRecDepth 100000
+set_option maxHeartbeats 4000000
+
 theorem admissible_tuple_k105_d602 :
     allAvoidedOk H_tuple avoided_witnesses = true := by
   decide
