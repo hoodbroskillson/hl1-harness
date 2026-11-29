@@ -2,7 +2,7 @@
 
 `hl1-harness` is a computer-verified analytic number theory research platform for **First Hardy–Littlewood prime $k$-tuples**, **bounded gaps between primes ($H_r$)**, **short-interval primes (Baker–Harman–Pintz / Guth–Maynard)**, **zero-density & exponent-pair deduction**, and **formal Core Lean 4 verification**.
 
-Every module in `src/hl1_harness/` across Phases 1–14 (plus the Phase 15 release extensions) is indexed below by mathematical layer.
+Every module in `src/hl1_harness/` across Phases 1–17 (109 modules total) is indexed below by mathematical layer.
 
 ---
 
@@ -79,6 +79,16 @@ Multidimensional Maynard–Tao and Polymath8b $\varepsilon$-enlarged simplex sie
 | `h3_sub_2500k.py` | 15 | Classical-BV $H_3$ record pusher targeting $< 2{,}500{,}000$ via sharper $(A, d, \varepsilon)$ and multi-offset Sutherland sieving. |
 | `h6_and_higher_gaps.py` | 15 | Classical-BV 2D enlarged-simplex outward-rounded certificates for $H_6$ ($m=7$) and tightened $H_4, H_5$. |
 | `eh_multi_prime_push.py` | 15 | Conditional Elliott–Halberstam ($\theta < 1$, $\varepsilon = 0$) multi-prime record push for $H_3, H_4, H_5$. |
+| `h2_3feat_deep.py` | 16 | Deep 3-feature $(M_1, M_2, S)$ classical-BV $H_2 \le 30{,}582$ ($k = 3{,}404$) certifier. |
+| `h2_3feat_dft_pair.py` | 16 | 3-feature $(M_1, M_2, S)$ + exact periodized-DFT pair-penalty engine ($H_2 \le 30{,}596$ at $k=3{,}407$). |
+| `h3_3feat_pusher.py` | 16 | 3-feature $(M_1, M_2, S)$ classical-BV $H_3 \le 2{,}618{,}282$ ($k = 196{,}150$) pusher. |
+| `h7_3feat_ladder.py` | 16 | Classical-BV 3-feature multi-prime gap ladder: $H_4 \le 201.8\text{M}$, $H_5 \le 13.76\text{B}$, $H_6 \le 899.9\text{B}$, first-ever $H_7 \le 57.57\text{T}$. |
+| `deep_tuple_compress.py` | 16 | Deep bit-packed Sutherland + multi-pass exact-bincount tabu tuple compression (`H_3 <= 3,198` EH, `H_2 <= 9,960` sub-10k). |
+| `sieve_4feat_order_stat.py` | 17 | 4-feature $(M_1, M_2, M_3, S)$ order-statistic enlarged-simplex sieve with exact 4-case telescoping. |
+| `bounded_gaps_ap.py` | 17 | Bounded prime gaps in arithmetic progressions $H_m(q, a)$ certifier. |
+| `brun_twin_upper_sieve.py` | 17 | Outward-rounded `mpmath.iv` Brun's constant $B_2$, 39-digit twin-prime constant $C_2$, and upper-bound sieve certifier. |
+| `large_prime_gaps_fgkmt.py` | 17 | Large gaps between primes: Rankin (1938) & FGKMT (2016/2018) sieve lab. |
+| `explicit_prime_counting_iv.py` | 17 | Outward-rounded `mpmath.iv` explicit prime-counting ($\pi(x), \theta(x), p_n$) and elementary bounds certifier. |
 
 *Companion non-package artifacts:* standalone FLINT/Arb certificate suite in `results/classical-bv-30634/` (`certificate.py`, `selftest.py`, `barrier.py`, `tuple-3409.txt`) and Rust crate in `rust_sieve/src/lib.rs`.
 
@@ -101,6 +111,14 @@ High-precision Buchstab $\omega(u)$ and Dickman $\rho(u)$ integrators, multi-dim
 | `harman_colgen_lp.py` | 14 | Dual-price-guided column-generation and fractional-weight Harman sieve LP solver with Farkas certification. |
 | `octree_colgen_5d.py` | 15 | 5D adaptive Buchstab octree coupled directly into dual-guided column-generation LP with rational Farkas verification. |
 | `goldbach_chen_certified.py` | 15 | Coupled Guth–Maynard zero-density + certified 4D Harman LP for Goldbach exceptional sets and Chen's constant $C_{\text{Chen}}$. |
+| `bhp_exact_octree_lp.py` | 16 | Exact non-rectangular Z3 BHP + Guth–Maynard large-value oracle wired into the 5D adaptive Buchstab octree LP. |
+| `harman_6d_adaptive.py` | 16 | Vectorized 6D Buchstab quadrature and adaptive boundary-refining octree engine ($I_5 = I_{5,6p} + I_6$). |
+| `gm_energy_pricing.py` | 16 | 2-parameter Guth–Maynard (2024, Thm 1.1) energy dual pricing (`5/39` saving) for Buchstab cells. |
+| `chen_wu_switching_lp.py` | 16 | Certified Chen–Wu variable-weight switching LP for $p + 2 = P_2$ ($C_{\text{Chen}} \ge 0.7438 C_2$). |
+| `shifted_prime_gpf.py` | 16 | Certified greatest prime factor of shifted primes $P^+(p + 2) > p^\delta$ via 4D Harman LP + dispersion axioms. |
+| `artin_primitive_root_lp.py` | 17 | Artin's primitive root conjecture: outward-rounded Hooley (GRH) densities + Z3/Fraction Heath-Brown (1986) 3-prime sieve. |
+| `sophie_germain_lp.py` | 17 | Sophie Germain primes ($p, 2p+1$) parity barrier and Chen $2p+1 = P_2$ certified Harman LP. |
+| `thin_primes_fi_hb.py` | 17 | Thin-set primes asymptotic sieve and bilinear lab (Friedlander–Iwaniec $a^2+b^4$, Heath-Brown $x^3+2y^3$). |
 
 ---
 
@@ -120,6 +138,12 @@ Exact rational zero-density deduction cascades (Ingham, Huxley, Guth–Maynard 2
 | `almost_all_short_intervals.py` | 15 | Primes in almost-all short intervals $[x, x + x^\theta]$ combining Guth–Maynard $\theta_{\text{aa}} = 2/15$ with Matomäki–Radziwiłł variance bounds. |
 | `linnik_constant_lp.py` | 15 | Heath-Brown / Xylouris sieve weights and Deuring–Heilbronn log-free zero-density constraints for Linnik's constant in Z3 + rational LP. |
 | `divisor_zeta_antedb.py` | 15 | Higher-dimensional exponent tuples and Z3 Pareto-hull discovery for Dirichlet/Piltz divisor problems $\Delta, \Delta_k$ and $\mu(1/2)$. |
+| `deep_divisor_moments.py` | 16 | Deep higher-dimensional exponent-tuple Pareto-hull search for Dirichlet/Piltz divisor $\Delta_k$ and $k$-th moments of $\zeta(1/2 + it)$. |
+| `goldbach_minor_arc_lv.py` | 16 | Unified Goldbach minor-arc FFT Parseval + exact large-value exceptional-set engine with $1 \pm \lambda$ parity audits. |
+| `restricted_digits_maynard.py` | 17 | Maynard (2019) primes with missing digits ($b=10$ vs $b=2,3,4$ $L^1$/parity wall) and outward-rounded Fourier $L^1$ norms. |
+| `zero_free_pnt_antedb.py` | 17 | Zero-free region & explicit PNT error ANTEDB+ exact rational deduction cascade. |
+| `small_gaps_pair_corr.py` | 17 | Montgomery pair-correlation and small prime gaps below average ($\liminf (p_{n+1}-p_n)/\log p_n$) lab. |
+| `carmichael_agp_lab.py` | 17 | Carmichael numbers $C(x) \ge x^\beta$ AGP/Harman/Lichtman exponent cascade, Z3 verification, and Korselt audit. |
 
 ---
 
@@ -139,6 +163,10 @@ Formal SMT exponent-feasibility checking, bilinear/trilinear dispersion axioms, 
 | `cross_route_synthesizer.py` | 10 | Cross-route synthesizer composing insights across the 7 research campaign routes. |
 | `lemma_planner.py` | 10 | Backward-chaining "Minimum Missing Lemma" planner over `ObstructionGraph`. |
 | `meta_obstruction_miner.py` | 10 | Meta-obstruction miner and structurally safe operator synthesizer. |
+| `dispersion_beyond_0525.py` | 16 | Z3 symbolic search for smooth-moduli dispersion exponents beyond $\theta = 21/40 = 0.525$. |
+| `chowla_cegis_barrier.py` | 16 | 2-point logarithmic Chowla & Matomäki–Radziwiłł–Tao CEGIS barrier lab mapping the Log $\to$ Cesàro missing lemma. |
+| `trace_function_dispersion.py` | 17 | Fouvry–Kowalski–Michel (FKM 2014/2015) algebraic trace-function dispersion axiom lab. |
+| `sieve_parity_atlas.py` | 17 | Unified sieve-parity obstruction atlas across Twin Primes, Goldbach, Sophie Germain, and $P_2$ problems. |
 
 ---
 
@@ -154,8 +182,11 @@ Zero-Mathlib, `Init`-only, `sorry`-free, `axiom`-free, `native_decide`-free Core
 | `lean_parallel_exporter.py` | 13 | Parallel Lean 4 verification runner and sharded / balanced-tree chunk exporter for large-$k$ certificates. |
 | `lean_buchstab_audit.py` | 14 | Core Lean 4 Buchstab packing soundness proof (`buchstab_packing_soundness.lean`) and `HostileHarmanAuditor`. |
 | `lean_gm_and_records.py` | 15 | Core Lean 4 proofs for Guth–Maynard exact rational identities (`30/13`, `17/30`, `2/15`) and EH/conditional admissible tuple certificates ($k=54$, $k=1{,}223$). |
+| `lean_3feat_and_3406.py` | 16 | Core Lean 4 proofs for $k=3{,}406$ ($d=30{,}606$) admissibility and universal 3-feature telescoping over `List Int`. |
+| `lean_4feat_and_dusart.py` | 17 | Core Lean 4 proofs for 4-feature telescoping (`four_feature_telescoping.lean`) and exponent-pair algebra (`exponent_pair_algebra.lean`). |
+| `lean_eh445_and_bounds.py` | 17 | Core Lean 4 proofs for EH $k=445$ admissible tuple and Selberg parity barrier (`results/phase17/lean_omega/`). |
 
-*Compiled `.lean` certificate directories verified in CI:* `results/phase6/lean_tuples/`, `results/phase6/lean_gaps/`, `results/phase12/lean_3409/`, `results/phase13/lean_h2_barrier/`, `results/phase14/lean_harman/`, and `results/phase15/lean_records/`.
+*Compiled `.lean` certificate directories verified in CI (41 files):* `results/phase6/lean_tuples/`, `results/phase6/lean_gaps/`, `results/phase12/lean_3409/`, `results/phase13/lean_h2_barrier/`, `results/phase14/lean_harman/`, `results/phase15/lean_records/`, `results/phase16/lean_3feat/`, and `results/phase17/lean_omega/`.
 
 ---
 
@@ -173,6 +204,8 @@ Package entry points, JSON-in/JSON-out verification harness, append-only SHA-256
 | `track_b_live.py` | 3 | Live Track B protocol with `WitnessEnforcedReferee`, interactive `TrackBStepper`, and `ExternalCommandBackend`. |
 | `witness_registry.py` | 3 | Append-only SHA-256 `witnesses.jsonl` registry with tamper verification and Markdown/SVG HTML frontier dashboards. |
 | `campaign_runner.py` | 5 | Persistent `ObstructionGraph` (`campaign_graph.json`) and autonomous multi-route research campaign runner. |
+| `frontier_dashboard.py` | 16B | Zero-external-CDN interactive dark-mode GitHub Pages frontier dashboard generator (`docs/index.html`). |
+| `witness_bundle_v2.py` | 17 | Automated arXiv supplementary data bundle v2 builder (`results/bundle_v2/`) with SHA-256 manifest. |
 
 ---
 

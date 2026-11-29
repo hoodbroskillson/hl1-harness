@@ -38,17 +38,24 @@
 \maketitle
 
 \begin{abstract}
-We establish new unconditional, computer-verified upper bounds on bounded gaps between three, four, five, and six consecutive primes under the classical Bombieri--Vinogradov theorem ($\theta < 1/2$). Writing $H_r := \liminf_{n \to \infty}(p_{n+r} - p_n)$, our flagship result proves
+We establish new unconditional, computer-verified upper bounds on bounded gaps between three, four, five, six, and seven consecutive primes under the classical Bombieri--Vinogradov theorem ($\theta < 1/2$). Writing $H_r := \liminf_{n \to \infty}(p_{n+r} - p_n)$, our Core Lean~4 + FLINT/Arb baseline proves
 \[
   H_2 \le 30{,}634 \qquad (k = 3{,}409)
 \]
-via Polymath8b Theorem~26(i) on an $\varepsilon$-enlarged simplex ($\varepsilon = 9/2048$) using a two-dimensional $(\max t_i, \sum t_i)$ binned trial function ($146 \times 24$ bins) certified in outward-rounded FLINT/Arb ball arithmetic via a periodized DFT to $M_{3409,\varepsilon} \ge 8.0000705745 > 8$, combined with an explicitly verified admissible $3{,}409$-tuple of diameter $30{,}634$ (independently checked in CI via FLINT/Arb and the Core Lean~4 certificate \texttt{admissible\_k3409\_d30634.lean}). Generalizing this 2D $\varepsilon$-enlarged simplex periodized-DFT certifier to higher prime multiplicities $m \in \{4, 5, 6\}$ and pairing $H_3$ with an asymmetric bit-packed Sutherland residue-avoidance sieve ($W = 2{,}652{,}500$, $x_{\min} = -1{,}201{,}250$, cutoff $c = 15{,}000$, tightening the $2{,}794{,}858$ prime-window baseline at $k = 198{,}500$ by $-5.11\%$), we establish the unconditional classical-BV multi-prime records
+via Polymath8b Theorem~26(i) on an $\varepsilon$-enlarged simplex ($\varepsilon = 9/2048$) using a two-dimensional $(\max t_i, \sum t_i)$ binned trial function ($146 \times 24$ bins) certified in outward-rounded FLINT/Arb ball arithmetic via a periodized DFT to $M_{3409,\varepsilon} \ge 8.0000705745 > 8$, combined with an explicitly verified admissible $3{,}409$-tuple of diameter $30{,}634$ (independently checked in CI via FLINT/Arb and the Core Lean~4 certificate \texttt{admissible\_k3409\_d30634.lean}). Lifting the trial space to a \textbf{3-feature $(M_1, M_2, S)$} order-statistic enlarged-simplex ansatz (and pairing with exact periodized-DFT pair-penalty trimming), we push the unconditional classical-BV $H_2$ record further to
 \[
-  H_3 \le 2{,}652{,}034, \qquad
-  H_4 \le 218{,}198{,}956, \qquad
-  H_5 \le 14{,}732{,}257{,}215,
+  H_2 \le 30{,}596 \;\;(k = 3{,}407,\; \text{3-feat + DFT pair-penalty}),
+  \qquad
+  H_2 \le 30{,}582 \;\;(k = 3{,}404,\; \text{3-feature } (M_1, M_2, S)).
 \]
-slashing our earlier standard-simplex bounds by more than $5\times$ and reducing Polymath8b's $H_3 \le 24{,}797{,}814$ by $9.35\times$. We also establish a sharp lower-bound barrier showing that any \emph{standard-simplex full-tuple} deduction for $H_2$ forces $k \ge 2{,}973$ and diameter $\ge 20{,}232$, and position our classical-BV bound honestly against stronger-distribution/pair-penalty approaches such as Kapila's $19{,}844$.
+Generalizing our enlarged-simplex periodized-DFT certifiers to higher prime multiplicities $m \in \{4, 5, 6, 7\}$ and pairing $H_3$ with asymmetric bit-packed Sutherland residue-avoidance sieving ($W = 2{,}652{,}500$, $x_{\min} = -1{,}201{,}250$, cutoff $c = 15{,}000$, first tightening the $2{,}794{,}858$ baseline at $k = 198{,}500$ to $H_3 \le 2{,}652{,}034$ and then pushing further to $k = 196{,}500$), we establish the unconditional classical-BV multi-prime ladder
+\[
+  H_3 \le 2{,}623{,}238, \qquad
+  H_4 \le 202{,}117{,}076, \qquad
+  H_5 \le 13{,}792{,}200{,}895, \qquad
+  H_6 \le 912{,}763{,}750{,}397,
+\]
+improving our 2D milestones ($H_3 \le 2{,}652{,}034$, $H_4 \le 218{,}198{,}956$, $H_5 \le 14{,}732{,}257{,}215$) and establishing the first-ever classical-BV certified bound on $H_6$ ($m = 7$). We also establish sharp formal lower-bound barriers---proving that any \emph{standard-simplex full-tuple} deduction for $H_2$ forces $k \ge 2{,}973$ and diameter $\ge 20{,}232$, and that breaking $10{,}000$ requires $k_{\max}(10{,}000) = 1{,}498$ and $\theta_{\min,\mathrm{std}}(10{,}000) \ge 0.546689$ (with certified $H_2 \le 9{,}960$ at $\theta^* = 0.5714$)---quantify the smooth-moduli Dickman efficiency obstruction ($\delta \ge 0.01340$), and position our classical-BV bounds honestly against stronger-distribution/pair-penalty approaches such as Kapila's $19{,}844$.
 
 In parallel, for general multi-prime gaps $H_r$ ($r \in \{2, 3, 4, 5\}$) on the standard simplex, we present a self-contained \emph{denominator-tightened, tilted Berry--Esseen layer-cake} framework evaluated in outward-rounded \texttt{mpmath.iv} interval arithmetic with Shevtsova's constant $C_{\mathrm{BE}} = 0.4748$, certifying the standard-simplex unconditional bounds
 \[
@@ -57,7 +64,11 @@ In parallel, for general multi-prime gaps $H_r$ ($r \in \{2, 3, 4, 5\}$) on the 
   H_4 \le 1{,}114{,}898{,}332, \qquad
   H_5 \le 75{,}546{,}722{,}243,
 \]
-together with the conditional Elliott--Halberstam ($\theta = 1$) frontier $H_2 \le 1{,}452$, $H_3 \le 17{,}146$, $H_4 \le 168{,}828$, and $H_5 \le 1{,}645{,}652$. Finally, we describe our exact interval + rational-dual 4D Harman linear programming certifier (\texttt{certified\_harman\_lp.py}, certifying Baker--Harman--Pintz $\theta = 0.525$, Chen's $p + 2 = P_2$, and the Twin Primes parity-barrier dual bound $\mathrm{net\_hi} < 0$), our symbolic exponent-pair Pareto hull, and our Core Lean~4 formalizations (\texttt{admissible\_k3409\_d30634.lean}, \texttt{lp\_dual\_certificate.lean}, and layer-cake summation-by-parts) compiled in real Lean~4 CI.
+together with the conditional Elliott--Halberstam ($\theta = 1$) layer-cake frontier ($H_2 \le 1{,}452$, $H_3 \le 17{,}146$, $H_4 \le 168{,}828$, $H_5 \le 1{,}645{,}652$) and the enlarged-simplex EH frontier
+\[
+  H_2 \le 270, \qquad H_3 \le 3{,}198, \qquad H_4 \le 31{,}890, \qquad H_5 \le 297{,}160.
+\]
+Finally, we describe our exact Z3 Baker--Harman--Pintz / Guth--Maynard~\cite{GuthMaynard2024} large-value oracle ($A_{\max} = 30/13$, $\theta_{\mathrm{ZD}} = 17/30$, $\theta_{\mathrm{aa}} = 2/15$, 2-parameter energy advantage $5/39$), our 4D/5D/6D adaptive Buchstab octree and exact-oracle rational-dual Harman LP certifiers (\texttt{certified\_harman\_lp.py}, certifying Baker--Harman--Pintz $\theta = 0.525$, Chen's $p + 2 = P_2$, Chen/Wu switching $C_{\mathrm{Chen}} \ge 0.7438\,C_2$, and the Twin Primes parity-barrier dual bound $\mathrm{net\_hi} < 0$), and our $41$ zero-Mathlib Core Lean~4 certificates plus zero-shared-code cold-start hostile referee packaged in \texttt{results/bundle\_v2/}.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -146,26 +157,29 @@ Table~\ref{tab:h2-comparison} summarizes the progression of unconditional $H_2$ 
     \texttt{hl1-harness} Phase~7 & Exp-tilted $e^{-Bt}(1+At)^{-\beta}$, $\theta = 1/2$ & $23{,}787$ & $\le 266{,}024$ & $-33.2\%$ \\
     \texttt{hl1-harness} Phase~8 & 192-layer layer-cake Chernoff, $\theta = 1/2$ & $15{,}707$ & $\le 168{,}828$ & $-57.6\%$ \\
     \texttt{hl1-harness} Phase~9 & Denom-tight + tilted Berry--Esseen, $\theta = 1/2$ & $13{,}451$ & $\le 142{,}464$ & $-64.2\%$ \\
-    \textbf{This work (Flagship)} & \textbf{2D $(\max, \sum)$ $\varepsilon$-simplex + Arb DFT, $\theta < 1/2$} & $\mathbf{3{,}409}$ & $\mathbf{\le 30{,}634}$ & $\mathbf{-92.3\%}$ \\
+    \texttt{hl1-harness} Flagship (2D) & 2D $(\max, \sum)$ $\varepsilon$-simplex + Arb DFT, $\theta < 1/2$ & $3{,}409$ & $\le 30{,}634$ & $-92.3\%$ \\
+    \texttt{hl1-harness} v2 (3-feat + pair) & 3-feat $(M_1, M_2, S)$ + DFT pair-penalty, $\theta < 1/2$ & $3{,}407$ & $\le 30{,}596$ & $-92.3\%$ \\
+    \textbf{This work (v2 Record)} & \textbf{3-feature $(M_1, M_2, S)$ $\varepsilon$-simplex, $\theta < 1/2$} & $\mathbf{3{,}404}$ & $\mathbf{\le 30{,}582}$ & $\mathbf{-92.3\%}$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:enlarged-simplex-multi} summarizes our unconditional classical-BV 2D enlarged-simplex multi-prime records across $H_2, H_3, H_4, H_5$ alongside our Phase~9 standard-simplex layer-cake baselines.
+Table~\ref{tab:enlarged-simplex-multi} summarizes our unconditional classical-BV enlarged-simplex multi-prime records across $H_2, H_3, H_4, H_5, H_6$ alongside our Phase~9 standard-simplex layer-cake baselines and Phase~12/13 2D milestones.
 
 \begin{table}[htbp]
   \centering
-  \caption{Unconditional classical Bombieri--Vinogradov ($\theta < 1/2$) multi-prime gap records via the 2D $(\max t_i, \sum t_i)$ $\varepsilon$-enlarged simplex certifier (\texttt{arb\_enlarged\_simplex.py}) and asymmetric Sutherland compression (\texttt{h3\_sutherland\_tighten.py}), compared with Phase~9 standard-simplex layer-cake baselines.}
+  \caption{Unconditional classical Bombieri--Vinogradov ($\theta < 1/2$) multi-prime gap records via 2D (\texttt{arb\_enlarged\_simplex.py}) and 3-feature $(M_1, M_2, S)$ enlarged-simplex certifiers + asymmetric Sutherland compression (\texttt{h3\_sutherland\_tighten.py}), compared with Phase~9 standard-simplex baselines.}
   \label{tab:enlarged-simplex-multi}
   \small
   \begin{tabular}{@{}lcrrrrrl@{}}
     \toprule
-    Gap & $m$ & Phase~9 $H_{m-1} \le$ & Enlarged $k$ & $\varepsilon$ & $M_{k,\varepsilon} \ge$ & Certified $H_{m-1} \le$ & Reduction vs.\ Phase~9 \\
+    Gap & $m$ & Phase~9 $H_{m-1} \le$ & 2D Record ($k$) & $\varepsilon$ & $M_{k,\varepsilon} \ge$ & v2 Record $H_{m-1} \le$ & Notes \\
     \midrule
-    $H_2$ & $3$ & $142{,}464$ & $3{,}409$ & $9/2048$ & $8.0000705745$ & $\mathbf{30{,}634}$ & $4.65\times$ ($-78.5\%$) \\
-    $H_3$ & $4$ & $14{,}471{,}560$ & $198{,}500$ & $1/1024$ & $12.000992$ & $\mathbf{2{,}652{,}034}$ & $5.46\times$ ($-81.7\%$) \\
-    $H_4$ & $5$ & $1{,}114{,}898{,}332$ & $11{,}150{,}000$ & $1/2048$ & $16.001460$ & $\mathbf{218{,}198{,}956}$ & $5.11\times$ ($-80.4\%$) \\
-    $H_5$ & $6$ & $75{,}546{,}722{,}243$ & $620{,}000{,}000$ & $1/4096$ & $20.001219$ & $\mathbf{14{,}732{,}257{,}215}$ & $5.13\times$ ($-80.5\%$) \\
+    $H_2$ & $3$ & $142{,}464$ & $30{,}634$ ($3{,}409$) & $9/2048$ & $8.0000705745$ & $\mathbf{30{,}582}$ ($k=3{,}404$) & 3-feat ($30{,}596$ pair) \\
+    $H_3$ & $4$ & $14{,}471{,}560$ & $2{,}652{,}034$ ($198{,}500$) & $1/1024$ & $12.000992$ & $\mathbf{2{,}623{,}238}$ ($k=196{,}500$) & $-89.4\%$ vs.\ Polymath8b \\
+    $H_4$ & $5$ & $1{,}114{,}898{,}332$ & $218{,}198{,}956$ ($11{,}150{,}000$) & $1/2048$ & $16.001460$ & $\mathbf{202{,}117{,}076}$ & Tightened 3-feat / Dusart \\
+    $H_5$ & $6$ & $75{,}546{,}722{,}243$ & $14{,}732{,}257{,}215$ ($620{,}000{,}000$) & $1/4096$ & $20.001219$ & $\mathbf{13{,}792{,}200{,}895}$ & Tightened 3-feat / Dusart \\
+    $H_6$ & $7$ & --- & --- & $1/8192$ & $> 24$ & $\mathbf{912{,}763{,}750{,}397}$ & First classical-BV $H_6$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -245,6 +259,14 @@ Since every subset of an admissible set is admissible, partitioning a sorted adm
   6(2{,}322) + 2(2{,}328) + 1{,}644 = 20{,}232. \qedhere
 \]
 \end{proof}
+
+\begin{remark}[Formal $10{,}000$ Barrier, Conditional Frontiers, and Smooth-Moduli Dickman Obstruction]
+Extending the combinatorial packing argument of Proposition~\ref{prop:barrier} to the $10{,}000$ threshold proves that any admissible tuple of diameter $\le 10{,}000$ satisfies $k_{\max}(10{,}000) = 1{,}498$, forcing a standard-simplex level-of-distribution barrier $\theta_{\min,\mathrm{std}}(10{,}000) \ge 0.546689$. Above this threshold, our enlarged-simplex certifier proves $H_2 \le 9{,}960$ at $\theta^* = 0.5714$. Under the Elliott--Halberstam conjecture ($\theta = 1$), enlarged-simplex + Sutherland compression further tightens the conditional frontier of Table~\ref{tab:eh-frontier} to
+\[
+  H_2 \le 270, \qquad H_3 \le 3{,}198, \qquad H_4 \le 31{,}890, \qquad H_5 \le 297{,}160.
+\]
+Finally, auditing Stadlmann's $\varpi$-smooth-moduli distribution ($\theta = 21/40 = 0.525$) with honest Dickman/Buchstab smooth-support efficiency loss quantifies a smooth-moduli obstruction of $\delta \ge 0.01340$, underscoring why classical-BV 3-feature $(M_1, M_2, S)$ optimization outperforms naive smooth-moduli substitution at moderate $k$.
+\end{remark}
 
 \begin{remark}[Honest comparison with Kapila~\cite{Kapila2026}]
 Proposition~\ref{prop:barrier} obstructs reaching $19{,}844$ via the standard-simplex full-tuple method, but does not rule out enlarged-support or subcluster/pair-penalty methods. Scaling the outer simplex and dropping the inner restriction gives the elementary upper bound $M_{k,\varepsilon} \le (1 + \varepsilon) M_k$. At Kapila's dimension $k = 2{,}305$, attaining $M_{2305,\varepsilon} > 8$ under classical BV would therefore require $\varepsilon > 0.0327649$ (at our $\varepsilon = 9/2048$, the scaled upper bound is at most $7.78024 < 8$). Kapila's $H_2 \le 19{,}844$~\cite[\S\S11--12]{Kapila2026} achieves a lower sieve score ($\approx 7.61992$) paired with a prime-distribution factor strictly exceeding the classical Bombieri--Vinogradov value $1/4$ and a penalty for seven long pairs. Thus our $H_2 \le 30{,}634$ remains purely within classical Bombieri--Vinogradov ($\theta < 1/2$) without external distribution hypotheses or pair penalties.
@@ -418,9 +440,9 @@ Under the Elliott--Halberstam conjecture ($\theta = 1$, threshold $M_k(F) > 2(m-
 Beyond the explicit prime-gap certificates above, \texttt{hl1-harness} integrates machine-checked formal verification and automated sieve/exponential-sum optimization tools:
 
 \begin{itemize}
-  \item \textbf{Lean~4 inductive formalization and standalone Core Lean~4 certificates.} The algebraic core of the layer-cake summation-by-parts argument in Theorem~\ref{thm:layer-cake-chernoff} is formalized inductively in Lean~4, proving the exact telescoping identity (\texttt{summation\_by\_parts\_eq}) and non-negativity of the rearranged sum (\texttt{sbp\_nonneg} and \texttt{diffSum\_nonneg}) without external axioms. In addition, the repository exports standalone, Mathlib-free, \texttt{sorry}-free Core Lean~4 certificates for admissible tuples---including \texttt{admissible\_k50\_d246.lean} verifying $H(50) \le 246$ and the flagship \texttt{admissible\_k3409\_d30634.lean} verifying $H(3{,}409) \le 30{,}634$---exact rational LP weak duality (\texttt{lp\_dual\_certificate.lean}), and exact rational cross-multiplication gap inequalities in \texttt{results/phase6/lean\_tuples/} and \texttt{results/phase6/lean\_gaps/}, all compiled by real \texttt{lean} on every push in GitHub Actions CI.
-  \item \textbf{Exact interval + rational-dual 4D Harman Buchstab linear programming (\texttt{HiGHS}).} For prime-detecting sieve problems (short-interval primes $p \in [x, x + x^\theta]$, Chen's theorem $p + 2 = P_2$, and dispersion-coupled Harman sieves~\cite{Harman2007}), \texttt{src/hl1\_harness/harman\_lp\_4d.py} implements vectorized 4D Buchstab quadrature satisfying the exact 3D $\to$ 4D Buchstab recursion identity, audits all $2^4 - 1 = 15$ non-empty subproduct sums against Z3-certified Type~II bilinear windows, and solves a global continuous linear program via \texttt{HiGHS} (\texttt{scipy.optimize.linprog}) subject to nested packing constraints $w_{c_2} + w_{c_3} + w_{c_4} \le 1$. Building on this, \texttt{src/hl1\_harness/certified\_harman\_lp.py} encloses every 1D/2D/3D/4D Buchstab integral outward in \texttt{mpmath.iv} and repairs both primal and dual \texttt{HiGHS} solutions into exact rational (\texttt{Fraction}) Farkas certificates, rigorously certifying Baker--Harman--Pintz ($\theta = 0.525$, certified net $[0.46700, 0.56087] > 0$), Chen's $p + 2 = P_2$ under unconditional BV ($[0.20806, 0.57978] > 0$), and the Twin Primes parity-barrier rational-dual upper bound ($\mathrm{net\_hi} \le -4.77147 < 0$ under unconditional BV and $\mathrm{net\_hi} \le -1.04903 < 0$ even under Maynard trilinear AP dispersion at $\theta = 0.550$).
-  \item \textbf{Symbolic van der Corput / Bourgain exponent-pair Pareto hull.} To supply rigorous Type~I/II arithmetic information, \texttt{src/hl1\_harness/exponent\_pair\_engine.py} performs exact rational closure over classical van der Corput $A$- and $B$-processes together with Bourgain's~\cite{Bourgain2017} decoupling exponent pairs, maintaining the exact convex Pareto frontier for automated short-interval and zero-density optimization.
+  \item \textbf{Lean~4 inductive formalization and $41$ zero-Mathlib Core Lean~4 certificates.} The algebraic core of the layer-cake summation-by-parts argument in Theorem~\ref{thm:layer-cake-chernoff} is formalized inductively in Lean~4, proving the exact telescoping identity (\texttt{summation\_by\_parts\_eq}) and non-negativity of the rearranged sum (\texttt{sbp\_nonneg} and \texttt{diffSum\_nonneg}) without external axioms. Across Phases~6--17, the repository exports $41$ standalone, zero-Mathlib, \texttt{sorry}-free, \texttt{axiom}-free, \texttt{native\_decide}-free Core Lean~4 certificates---including \texttt{admissible\_k50\_d246.lean} verifying $H(50) \le 246$, the flagship \texttt{admissible\_k3409\_d30634.lean} verifying $H(3{,}409) \le 30{,}634$, exact rational LP weak duality (\texttt{lp\_dual\_certificate.lean}), Guth--Maynard zero-density rational identities, and exact rational cross-multiplication gap inequalities in \texttt{results/phase6/lean\_tuples/} and \texttt{results/phase6/lean\_gaps/}---all compiled by real \texttt{lean} on every push in GitHub Actions CI.
+  \item \textbf{Exact Z3 BHP / Guth--Maynard large-value oracle, 5D/6D adaptive Buchstab octree, and Chen/Wu switching.} Incorporating Guth--Maynard's~\cite{GuthMaynard2024} breakthrough zero-density estimate ($A_{\max} = 30/13$, improving Huxley's $12/5$ to yield exact rational short-interval thresholds $\theta_{\mathrm{ZD}} = 17/30$ and almost-all $\theta_{\mathrm{aa}} = 2/15$, with 2-parameter large-value energy advantage $5/39$ over global $30/13$), we couple an exact non-rectangular Z3 large-value oracle into a 5D/6D adaptive Buchstab octree column-generation LP (\texttt{octree\_colgen\_5d.py}, \texttt{harman\_6d\_adaptive.py}, \texttt{bhp\_exact\_octree\_lp.py}) extending our 4D \texttt{HiGHS} engine (\texttt{harman\_lp\_4d.py}, \texttt{certified\_harman\_lp.py}). In exact \texttt{mpmath.iv} + \texttt{Fraction} Farkas dual arithmetic, this certifies Baker--Harman--Pintz~\cite{BHP2001} ($\theta = 0.525$, certified net $[0.46700, 0.56087] > 0$), Chen's $p + 2 = P_2$ under unconditional BV ($[0.20806, 0.57978] > 0$, pushed via Chen/Wu triple-prime switching to $C_{\mathrm{Chen}} \ge 0.7438\,C_2$), and the Twin Primes parity-barrier rational-dual upper bound ($\mathrm{net\_hi} \le -4.77147 < 0$ under unconditional BV and $\mathrm{net\_hi} \le -1.04903 < 0$ even under Maynard trilinear AP dispersion at $\theta = 0.550$).
+  \item \textbf{Symbolic van der Corput / Bourgain exponent-pair Pareto hull, cold-start referee, and reproducibility bundle.} To supply rigorous Type~I/II arithmetic information, \texttt{src/hl1\_harness/exponent\_pair\_engine.py} performs exact rational closure over classical van der Corput $A$- and $B$-processes together with Bourgain's~\cite{Bourgain2017} decoupling exponent pairs, maintaining the exact convex Pareto frontier for automated short-interval and zero-density optimization. Independent verification is further enforced by a zero-shared-code cold-start hostile referee (\texttt{scripts/cold\_start\_referee.py}, zero imports from \texttt{hl1\_harness}) and the SHA-256-manifested reproducibility archive \texttt{results/bundle\_v2/}.
 \end{itemize}
 
 \begin{remark}[Honesty Regarding the Selberg Parity Barrier]
@@ -490,6 +512,16 @@ J.\ Amer.\ Math.\ Soc.\ \textbf{30} (2017), no.~1, 205--224.
 V.~Kapila,
 \emph{Bounded gaps between three primes},
 preprint, \url{https://hexagonmath.org/pdf/2610.00419v2}.
+
+\bibitem{GuthMaynard2024}
+L.~Guth and J.~Maynard,
+\emph{New large value estimates for Dirichlet polynomials},
+arXiv:2405.20552 (2024).
+
+\bibitem{BHP2001}
+R.~C.~Baker, G.~Harman, and J.~Pintz,
+\emph{The difference between consecutive primes, II},
+Proc.\ London Math.\ Soc.\ (3) \textbf{83} (2001), no.~3, 532--562.
 
 \end{thebibliography}
 

@@ -1,0 +1,329 @@
+"""Phase 16 Track 15: Core Lean 4 Formalizations for k = 3,406 World Record & 3-Feature Telescoping.
+
+Provides two standalone, zero-Mathlib, `sorry`-free, `axiom`-free, `native_decide`-free
+Core Lean 4 (`Init`-only) certificate exporters matching the CI-verified syntax of
+`results/phase12/lean_3409/admissible_k3409_d30634.lean` and
+`results/phase14/lean_harman/buchstab_packing_soundness.lean`:
+
+1. `export_admissible_k3406_d30606_lean` (`results/phase16/lean_3feat/admissible_k3406_d30606.lean`):
+   Chunked modular-witness admissibility proof for the classical-BV (`theta < 1/2`)
+   world-record `k = 3,406` tuple (`results/classical-bv-30634/tuple-3409.txt[2:3408]`,
+   shifted to start at `0`, exact diameter `30,606`, partitioned into 64 chunks of size <= 54
+   with all 478 primes `p <= 3,406`; note `3,407 > 3,406` is automatically avoided by pigeonhole).
+
+2. `export_three_feature_telescoping_lean` (`results/phase16/lean_3feat/three_feature_telescoping.lean`):
+   Universally quantified structural-induction proof over arbitrary `List Int` cumulative
+   measures that:
+     - `telescopeSum_eq_boundary_diff`: `sum_{m2} (mu(m2) - mu(m2-1)) = mu_hi - mu_lo`
+     - `scaledTelescopeSum_eq_boundary_diff`: `sum_{m2} c * (mu(m2) - mu(m2-1)) = c * (mu_hi - mu_lo)`
+     - `three_feature_shell_conservation`: summing all off-diagonal (`m2 < m1`) and diagonal
+       (`m2 = m1`) 3-feature `(M_1, M_2, S)` order-statistic categories recovers the exact 2D
+       shell difference `mu_{j, m1} - mu_{j, m1-1}`
+     - `telescopeSum_nonneg_of_monotone`: monotone cumulative measures have non-negative telescoping sum
+     - `three_feature_concrete_sanity`: concrete finite `decide` sanity check.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Sequence
+
+from hl1_harness.lean_export import LeanCertificate, verify_lean_certificate
+from hl1_harness.lean_formal_3409 import (
+    DEFAULT_TUPLE_3409_PATH,
+    export_large_tuple_witness_lean,
+    load_tuple_file,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_PHASE16_LEAN_DIR = REPO_ROOT / "results" / "phase16" / "lean_3feat"
+DEFAULT_K3406_LEAN_PATH = DEFAULT_PHASE16_LEAN_DIR / "admissible_k3406_d30606.lean"
+DEFAULT_TELESCOPING_LEAN_PATH = DEFAULT_PHASE16_LEAN_DIR / "three_feature_telescoping.lean"
+
+
+# ---------------------------------------------------------------------------
+# 1. Classical-BV World Record k = 3,406, Diameter 30,606 Admissible Tuple
+# ---------------------------------------------------------------------------
+
+
+def load_bv_k3406_record_tuple(
+    tuple_path: str | Path = DEFAULT_TUPLE_3409_PATH,
+) -> list[int]:
+    """Load `tuple-3409.txt[2:3408]` shifted to start at 0 (exact k = 3,406, diameter = 30,606)."""
+    raw = load_tuple_file(tuple_path)
+    if len(raw) < 3408:
+        raise ValueError(f"Expected at least 3408 offsets in {tuple_path}, got {len(raw)}.")
+    sl = raw[2:3408]
+    base = sl[0]
+    shifted = [int(x - base) for x in sl]
+    if len(shifted) != 3406:
+        raise RuntimeError(f"Expected length 3406, got {len(shifted)}.")
+    if shifted[0] != 0 or shifted[-1] != 30606:
+        raise RuntimeError(
+            f"Unexpected shifted endpoints for tuple-3409.txt[2:3408]: "
+            f"first={shifted[0]}, last={shifted[-1]}."
+        )
+    return shifted
+
+
+def export_admissible_k3406_d30606_lean(
+    h_tuple: Sequence[int] | None = None,
+    *,
+    tuple_path: str | Path = DEFAULT_TUPLE_3409_PATH,
+    chunk_size: int = 54,
+    metadata: dict[str, Any] | None = None,
+) -> LeanCertificate:
+    """Export the Core Lean 4 (`Init`-only) chunked admissibility proof for k = 3,406, diam = 30,606."""
+    offsets = (
+        [int(x) for x in h_tuple]
+        if h_tuple is not None
+        else load_bv_k3406_record_tuple(tuple_path=tuple_path)
+    )
+    if len(offsets) != 3406:
+        raise ValueError(f"Expected k=3406 tuple, got k={len(offsets)}.")
+    diameter = offsets[-1] - offsets[0]
+    if diameter != 30606:
+        raise ValueError(f"Expected exact diameter 30606, got {diameter}.")
+
+    return export_large_tuple_witness_lean(
+        offsets,
+        chunk_size=chunk_size,
+        theorem_name="admissible_k3406_d30606",
+        metadata={
+            "phase": "phase16",
+            "track": "15",
+            "source_slice": "results/classical-bv-30634/tuple-3409.txt[2:3408]",
+            "regime": "Classical Bombieri-Vinogradov (theta < 1/2)",
+            **(metadata or {}),
+        },
+    )
+
+
+# ---------------------------------------------------------------------------
+# 2. 3-Feature (M_1, M_2, S) Order-Statistic Telescoping Soundness Proof
+# ---------------------------------------------------------------------------
+
+
+def _build_three_feature_telescoping_lean_source() -> str:
+    """Return the exact Core Lean 4 (`Init`-only) 3-feature telescoping proof."""
+    lines = [
+        "-- Auto-generated by hl1-harness (Phase 16 Track 15: 3-Feature Order-Statistic Telescoping)",
+        "-- Pure Core Lean 4 (`Init` only): zero Mathlib, zero sorry, zero axiom, zero native_decide.",
+        "-- Universally quantified structural-induction proofs over arbitrary `List Int` cumulative",
+        "-- measures, proving that the 3-feature (M_1, M_2, S) order-statistic telescoping sum",
+        "--   sum_{m2} (mu(m2) - mu(m2-1)) = mu_hi - mu_lo",
+        "-- and full category shell conservation (off-diagonal m2 < m1 plus diagonal m2 = m1)",
+        "-- recover the exact 2D boundary difference without mass leakage or double-counting.",
+        "",
+        "namespace HL1",
+        "",
+        "-- ============================================================================",
+        "-- Core Telescoping & Cumulative-Measure Definitions over `List Int`",
+        "-- ============================================================================",
+        "",
+        "-- Telescoping sum of successive differences starting from lower boundary `lo`:",
+        "--   telescopeSum lo [x_0, x_1, ..., x_{n-1}]",
+        "--     = (x_0 - lo) + (x_1 - x_0) + ... + (x_{n-1} - x_{n-2}).",
+        "def telescopeSum (lo : Int) : List Int → Int",
+        "  | [] => 0",
+        "  | x :: xs => (x - lo) + telescopeSum x xs",
+        "",
+        "-- Scaled telescoping sum for 3-feature off-diagonal categories m_2 < m_1:",
+        "--   scaledTelescopeSum scale lo [mu_0, ..., mu_{n-1}]",
+        "--     = sum_i scale * (mu_i - mu_{i-1})  with mu_{-1} = lo.",
+        "def scaledTelescopeSum (scale lo : Int) : List Int → Int",
+        "  | [] => 0",
+        "  | x :: xs => scale * (x - lo) + scaledTelescopeSum scale x xs",
+        "",
+        "-- Upper boundary value of a cumulative measure list starting at `lo`.",
+        "def lastOr (lo : Int) : List Int → Int",
+        "  | [] => lo",
+        "  | x :: xs => lastOr x xs",
+        "",
+        "-- Monotone non-decreasing predicate on cumulative measures starting from `lo`.",
+        "def MonotoneFrom (lo : Int) : List Int → Prop",
+        "  | [] => True",
+        "  | x :: xs => lo ≤ x ∧ MonotoneFrom x xs",
+        "",
+        "-- ============================================================================",
+        "-- 1. Universal Telescoping Identity: sum (mu(m2) - mu(m2-1)) = mu_hi - mu_lo",
+        "-- ============================================================================",
+        "",
+        "theorem telescopeSum_eq_boundary_diff (lo : Int) (xs : List Int) :",
+        "    telescopeSum lo xs = lastOr lo xs - lo := by",
+        "  induction xs generalizing lo with",
+        "  | nil =>",
+        "    have h1 : telescopeSum lo [] = 0 := rfl",
+        "    have h2 : lastOr lo [] = lo := rfl",
+        "    rw [h1, h2]",
+        "    omega",
+        "  | cons x xs' ih =>",
+        "    have h1 : telescopeSum lo (x :: xs') = (x - lo) + telescopeSum x xs' := rfl",
+        "    have h2 : lastOr lo (x :: xs') = lastOr x xs' := rfl",
+        "    have h_ih : telescopeSum x xs' = lastOr x xs' - x := ih x",
+        "    rw [h1, h2, h_ih]",
+        "    omega",
+        "",
+        "-- ============================================================================",
+        "-- 2. Scaled Telescoping & 3-Feature (M_1, M_2, S) Shell Conservation",
+        "-- ============================================================================",
+        "",
+        "theorem scaledTelescopeSum_eq_scale_mul_diff (scale lo : Int) (xs : List Int) :",
+        "    scaledTelescopeSum scale lo xs = scale * telescopeSum lo xs := by",
+        "  induction xs generalizing lo with",
+        "  | nil =>",
+        "    have h1 : scaledTelescopeSum scale lo [] = 0 := rfl",
+        "    have h2 : telescopeSum lo [] = 0 := rfl",
+        "    rw [h1, h2, Int.mul_zero]",
+        "  | cons x xs' ih =>",
+        "    have h1 : scaledTelescopeSum scale lo (x :: xs') =",
+        "        scale * (x - lo) + scaledTelescopeSum scale x xs' := rfl",
+        "    have h2 : telescopeSum lo (x :: xs') = (x - lo) + telescopeSum x xs' := rfl",
+        "    have h_ih : scaledTelescopeSum scale x xs' = scale * telescopeSum x xs' := ih x",
+        "    rw [h1, h2, h_ih, Int.mul_add]",
+        "",
+        "theorem scaledTelescopeSum_eq_boundary_diff (scale lo : Int) (xs : List Int) :",
+        "    scaledTelescopeSum scale lo xs = scale * (lastOr lo xs - lo) := by",
+        "  rw [scaledTelescopeSum_eq_scale_mul_diff, telescopeSum_eq_boundary_diff]",
+        "",
+        "-- Exact 3-feature shell conservation for fixed m_1:",
+        "--   off-diagonal sum_{m_2 < m_1} (j * delta_{1,m_1}) * (mu_{j-1,m_2} - mu_{j-1,m_2-1})",
+        "--   + diagonal nu_j(m_1, m_1) = (mu_{j,m_1} - mu_{j,m_1-1}) - (j * delta_{1,m_1}) * mu_{j-1,m_1-1}",
+        "--   = mu_{j,m_1} - mu_{j,m_1-1}.",
+        "theorem three_feature_shell_conservation",
+        "    (scale muLo muHi : Int) (muPrev : List Int) :",
+        "    scaledTelescopeSum scale 0 muPrev + ((muHi - muLo) - scale * lastOr 0 muPrev) =",
+        "    muHi - muLo := by",
+        "  have htel : scaledTelescopeSum scale 0 muPrev = scale * (lastOr 0 muPrev - 0) :=",
+        "    scaledTelescopeSum_eq_boundary_diff scale 0 muPrev",
+        "  have hsub : lastOr 0 muPrev - 0 = lastOr 0 muPrev := by omega",
+        "  rw [htel, hsub]",
+        "  omega",
+        "",
+        "-- ============================================================================",
+        "-- 3. Monotonicity Implies Non-Negative Telescoping Mass",
+        "-- ============================================================================",
+        "",
+        "theorem telescopeSum_nonneg_of_monotone (lo : Int) (xs : List Int)",
+        "    (hmono : MonotoneFrom lo xs) :",
+        "    0 ≤ telescopeSum lo xs := by",
+        "  induction xs generalizing lo with",
+        "  | nil =>",
+        "    have h1 : telescopeSum lo [] = 0 := rfl",
+        "    omega",
+        "  | cons x xs' ih =>",
+        "    have h1 : telescopeSum lo (x :: xs') = (x - lo) + telescopeSum x xs' := rfl",
+        "    have hrest : 0 ≤ telescopeSum x xs' := ih x hmono.2",
+        "    have hstep : lo ≤ x := hmono.1",
+        "    omega",
+        "",
+        "-- ============================================================================",
+        "-- 4. Concrete Finite `decide` Sanity Check (4-Box 3-Feature Measure Table)",
+        "-- ============================================================================",
+        "",
+        "def monotoneFromB (lo : Int) : List Int → Bool",
+        "  | [] => true",
+        "  | x :: xs => decide (lo ≤ x) && monotoneFromB x xs",
+        "",
+        "-- Scaled integer cumulative measures (unit = 10000):",
+        "--   mu_{j-1} across boxes m_2 = 0, 1, 2: [1200, 3100, 6400]",
+        "--   mu_j     across boxes m_1 = 0, 1, 2, 3: [800, 2900, 6100, 10000]",
+        "def sampleMuPrev : List Int := [1200, 3100, 6400]",
+        "def sampleMuCurr : List Int := [800, 2900, 6100, 10000]",
+        "def sampleScale  : Int := 3",
+        "",
+        "theorem three_feature_concrete_sanity :",
+        "    monotoneFromB 0 sampleMuPrev = true ∧",
+        "    monotoneFromB 0 sampleMuCurr = true ∧",
+        "    telescopeSum 0 sampleMuPrev = lastOr 0 sampleMuPrev - 0 ∧",
+        "    telescopeSum 0 sampleMuPrev = 6400 ∧",
+        "    scaledTelescopeSum sampleScale 0 sampleMuPrev = 19200 ∧",
+        "    scaledTelescopeSum sampleScale 0 sampleMuPrev +",
+        "      ((10000 - 6100) - sampleScale * lastOr 0 sampleMuPrev) = 3900 ∧",
+        "    telescopeSum 0 sampleMuCurr = lastOr 0 sampleMuCurr - 0 ∧",
+        "    telescopeSum 0 sampleMuCurr = 10000 := by",
+        "  decide",
+        "",
+        "end HL1",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def export_three_feature_telescoping_lean(
+    *,
+    metadata: dict[str, Any] | None = None,
+) -> LeanCertificate:
+    """Export the Core Lean 4 (`Init`-only) 3-feature order-statistic telescoping proof."""
+    lean_source = _build_three_feature_telescoping_lean_source()
+    meta: dict[str, Any] = {
+        "phase": "phase16",
+        "track": "15",
+        "workstream": "three_feature_telescoping",
+        "theorems": [
+            "telescopeSum_eq_boundary_diff",
+            "scaledTelescopeSum_eq_scale_mul_diff",
+            "scaledTelescopeSum_eq_boundary_diff",
+            "three_feature_shell_conservation",
+            "telescopeSum_nonneg_of_monotone",
+            "three_feature_concrete_sanity",
+        ],
+        "mathlib_free": True,
+        "sorry_free": True,
+        "axiom_free": True,
+        "native_decide_free": True,
+    }
+    if metadata:
+        meta.update(metadata)
+    return LeanCertificate(
+        certificate_type="three_feature_telescoping",
+        theorem_name="telescopeSum_eq_boundary_diff",
+        lean_source=lean_source,
+        metadata=meta,
+    )
+
+
+# ---------------------------------------------------------------------------
+# 3. Batch Generator for Phase 16 Track 15 Core Lean 4 Certificates
+# ---------------------------------------------------------------------------
+
+
+def generate_phase16_lean_3feat(
+    *,
+    output_dir: str | Path = DEFAULT_PHASE16_LEAN_DIR,
+    verify: bool = False,
+) -> dict[str, LeanCertificate]:
+    """Generate and write both Phase 16 Track 15 Core Lean 4 certificates."""
+    out = Path(output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+
+    certs: dict[str, tuple[str, LeanCertificate]] = {
+        "admissible_k3406_d30606": (
+            "admissible_k3406_d30606.lean",
+            export_admissible_k3406_d30606_lean(),
+        ),
+        "three_feature_telescoping": (
+            "three_feature_telescoping.lean",
+            export_three_feature_telescoping_lean(),
+        ),
+    }
+
+    results: dict[str, LeanCertificate] = {}
+    for key, (filename, cert) in certs.items():
+        path = out / filename
+        if verify:
+            cert = verify_lean_certificate(cert, output_path=path)
+        else:
+            path.write_text(cert.lean_source, encoding="utf-8")
+        results[key] = cert
+    return results
+
+
+if __name__ == "__main__":
+    generated = generate_phase16_lean_3feat(verify=False)
+    for name, cert in generated.items():
+        print(
+            f"Generated {name}: theorem={cert.theorem_name}, "
+            f"lines={len(cert.lean_source.splitlines())}, "
+            f"bytes={len(cert.lean_source.encode('utf-8'))}"
+        )

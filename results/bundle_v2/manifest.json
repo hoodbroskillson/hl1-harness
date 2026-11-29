@@ -1,0 +1,768 @@
+{
+  "schema_version": "2.0.0",
+  "project": "hl1-harness",
+  "bundle_name": "hl1-harness-arxiv-supplementary-bundle-v2",
+  "summary": {
+    "flagship_bounds_count": 15,
+    "lean_certificates_count": 41,
+    "total_tracked_files": 61,
+    "total_lean_lines": 5154,
+    "total_lean_bytes": 266110,
+    "all_lean_hygiene_clean": true
+  },
+  "flagship_bounds": [
+    {
+      "id": "H2_BV_30596",
+      "category": "Classical Bombieri-Vinogradov (theta < 1/2)",
+      "headline_bound": "H_2 <= 30,596 (W-tricked; 30,600 singular-series)",
+      "regime": "theta < 1/2, 3-feature (M_1, M_2, S) + exact periodized-DFT pair penalty",
+      "k": 3407,
+      "diameter": 30596,
+      "verification_tier": "mpmath.iv (dps=40) + Rump/Higham ball + deterministic admissibility",
+      "reproduce_cmd": "uv run pytest tests/test_phase16_h2_3feat_pair.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/h2_3feat_dft_pair.py",
+          "sha256": "5e15c17567206b338954085a24591b13ba323cd26b960e5976d6085f8b3393c8",
+          "bytes": 46503
+        },
+        {
+          "path": "results/phase16/h2_3feat_pair_report.md",
+          "sha256": "a87f1cd3da5e50a20b6e08faa7abcf23bbdcbd909bcb712f5759a8e36057f754",
+          "bytes": 7207
+        }
+      ]
+    },
+    {
+      "id": "H2_BV_30606",
+      "category": "Classical Bombieri-Vinogradov (theta < 1/2)",
+      "headline_bound": "H_2 <= 30,606",
+      "regime": "theta < 1/2, 3-feature (M_1, M_2, S) enlarged simplex",
+      "k": 3406,
+      "diameter": 30606,
+      "verification_tier": "mpmath.iv (dps=40) + Core Lean 4 (admissible_k3406_d30606.lean)",
+      "reproduce_cmd": "uv run pytest tests/test_phase15_h2_3407.py tests/test_phase16_lean_3feat.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/h2_3407_pusher.py",
+          "sha256": "075d69fa137d6cbc19ed1a0be75342312232f35d3f5ca5b8d89d012b23fb8e58",
+          "bytes": 97956
+        },
+        {
+          "path": "results/phase15/h2_3407_report.md",
+          "sha256": "edc7ff7ff360f5b752116019ebeeb47af5d309c8efbe733f5718ebe8d1ee93b2",
+          "bytes": 8611
+        },
+        {
+          "path": "results/phase16/lean_3feat/admissible_k3406_d30606.lean",
+          "sha256": "d0f62ed58215e514befd14b2627b687c291aaa4032a7cfb7ea08177ae84c21c6",
+          "bytes": 61660
+        }
+      ]
+    },
+    {
+      "id": "H2_BV_30634",
+      "category": "Classical Bombieri-Vinogradov (theta < 1/2)",
+      "headline_bound": "H_2 <= 30,634",
+      "regime": "theta < 1/2, 2D (max t_i, sum t_i) enlarged simplex",
+      "k": 3409,
+      "diameter": 30634,
+      "verification_tier": "FLINT/Arb + mpmath.iv + Core Lean 4 (admissible_k3409_d30634.lean)",
+      "reproduce_cmd": "uv run python results/classical-bv-30634/certificate.py",
+      "artifacts": [
+        {
+          "path": "results/classical-bv-30634/witness.json",
+          "sha256": "76733be771d6e60fd0c5a8b3dcf01570dfa336fff481e43a94694798c5ead721",
+          "bytes": 53619
+        },
+        {
+          "path": "results/classical-bv-30634/tuple-3409.txt",
+          "sha256": "70cd1d0fc40744de0ed6d9b965bf2871bf7cbfb56aa48fc0ec93cc849fc29b8a",
+          "bytes": 22579
+        },
+        {
+          "path": "results/phase12/lean_3409/admissible_k3409_d30634.lean",
+          "sha256": "e78a2f54ae3e4af78fd9c999fa8ca4d07655807cf34440d77380f8a1c228a5df",
+          "bytes": 61692
+        }
+      ]
+    },
+    {
+      "id": "H3_BV_2623238",
+      "category": "Classical Bombieri-Vinogradov (theta < 1/2)",
+      "headline_bound": "H_3 <= 2,623,238",
+      "regime": "theta < 1/2, 2D enlarged simplex + Sutherland tuple",
+      "k": 196500,
+      "diameter": 2623238,
+      "verification_tier": "mpmath.iv (dps=40) + deterministic admissibility",
+      "reproduce_cmd": "uv run pytest tests/test_phase15_h3_sub2500k.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/h3_sub_2500k.py",
+          "sha256": "69648aec678506d486fbda76ecf1e35d65a69904e3d9a06da7b41bd1404add16",
+          "bytes": 27505
+        },
+        {
+          "path": "results/phase15/h3_sub2500k_report.md",
+          "sha256": "25e2f575510b12486bfebeaa2b1d2ca190651f98c504b7fdf750101a92ad00cf",
+          "bytes": 5517
+        }
+      ]
+    },
+    {
+      "id": "H4_BV_202117076",
+      "category": "Classical Bombieri-Vinogradov (theta < 1/2)",
+      "headline_bound": "H_4 <= 202,117,076",
+      "regime": "theta < 1/2, layer-cake enlarged simplex + Rosser-Schoenfeld/Dusart",
+      "k": null,
+      "diameter": 202117076,
+      "verification_tier": "FLINT/Arb / mpmath.iv outward-rounded interval certification",
+      "reproduce_cmd": "uv run pytest tests/test_phase13_arb_layercake.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/arb_layercake_fast.py",
+          "sha256": "c60a958baf357d93c073224a6bf176b4600b8ac6fc8ba5bd22ffcff2f66068a6",
+          "bytes": 35538
+        },
+        {
+          "path": "results/phase15/h6_and_higher_certificates.md",
+          "sha256": "c746e2deb0f494a9a0653ce6979f610eb6b72fde547d931e98e274c231e7adce",
+          "bytes": 6072
+        }
+      ]
+    },
+    {
+      "id": "H5_BV_13792200895",
+      "category": "Classical Bombieri-Vinogradov (theta < 1/2)",
+      "headline_bound": "H_5 <= 13,792,200,895",
+      "regime": "theta < 1/2, layer-cake enlarged simplex + Rosser-Schoenfeld/Dusart",
+      "k": null,
+      "diameter": 13792200895,
+      "verification_tier": "FLINT/Arb / mpmath.iv outward-rounded interval certification",
+      "reproduce_cmd": "uv run pytest tests/test_phase13_arb_layercake.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/arb_layercake_fast.py",
+          "sha256": "c60a958baf357d93c073224a6bf176b4600b8ac6fc8ba5bd22ffcff2f66068a6",
+          "bytes": 35538
+        },
+        {
+          "path": "results/phase15/h6_and_higher_certificates.md",
+          "sha256": "c746e2deb0f494a9a0653ce6979f610eb6b72fde547d931e98e274c231e7adce",
+          "bytes": 6072
+        }
+      ]
+    },
+    {
+      "id": "H6_BV_912763750397",
+      "category": "Classical Bombieri-Vinogradov (theta < 1/2)",
+      "headline_bound": "H_6 <= 912,763,750,397",
+      "regime": "theta < 1/2, layer-cake enlarged simplex (m = 7)",
+      "k": null,
+      "diameter": 912763750397,
+      "verification_tier": "mpmath.iv outward-rounded interval certification",
+      "reproduce_cmd": "uv run pytest tests/test_phase15_h6_higher.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/h6_and_higher_gaps.py",
+          "sha256": "14ba6127521142296e0b9cea0ed5c9593d0ff555b44d58f562245fe3b0a498d3",
+          "bytes": 19971
+        },
+        {
+          "path": "results/phase15/h6_and_higher_certificates.md",
+          "sha256": "c746e2deb0f494a9a0653ce6979f610eb6b72fde547d931e98e274c231e7adce",
+          "bytes": 6072
+        }
+      ]
+    },
+    {
+      "id": "H2_EH_270",
+      "category": "Conditional Elliott-Halberstam (theta < 1, eps = 0)",
+      "headline_bound": "H_2 <= 270",
+      "regime": "Elliott-Halberstam (theta < 1, eps = 0, M_{54,0} > 4)",
+      "k": 54,
+      "diameter": 270,
+      "verification_tier": "mpmath.iv (dps=40) + Core Lean 4 (admissible_k54_d276.lean)",
+      "reproduce_cmd": "uv run pytest tests/test_phase15_lean_records.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/eh_multi_prime_push.py",
+          "sha256": "30d490c66457ad5a5b4f3ba954f322d06ceb1eb1b056c0e9e85e433b4d31af64",
+          "bytes": 22214
+        },
+        {
+          "path": "results/phase15/eh_multi_prime_records.md",
+          "sha256": "d9ea7f170847fe9a9a348100f709c2df97a1fcffd4f22b7e8561f82902f199f2",
+          "bytes": 7576
+        },
+        {
+          "path": "results/phase15/lean_records/admissible_k54_d276.lean",
+          "sha256": "2c0c72d7217463ce7bfd5387d8cdbfb4dcd3b2595b215a2fa93eef84eaa8f4cb",
+          "bytes": 9787
+        }
+      ]
+    },
+    {
+      "id": "H3_EH_3198",
+      "category": "Conditional Elliott-Halberstam (theta < 1, eps = 0)",
+      "headline_bound": "H_3 <= 3,198 (Core Lean 4 certified <= 3,210)",
+      "regime": "Elliott-Halberstam (theta < 1, eps = 0, M_{445,0} > 6)",
+      "k": 445,
+      "diameter": 3198,
+      "verification_tier": "mpmath.iv (dps=40) + deterministic admissibility + Core Lean 4",
+      "reproduce_cmd": "uv run pytest tests/test_phase16_deep_tuples.py tests/test_phase17_lean_parity.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/deep_tuple_compress.py",
+          "sha256": "0e846e9be72cf6fdff251bbb55976f867d8ea890887da8e69dbde731cf435d4e",
+          "bytes": 24765
+        },
+        {
+          "path": "results/phase16/deep_tuple_records.md",
+          "sha256": "01a35ded4dfe4c9ac88041e8edb877863bf3a1b9425696a2799add5e5903fe63",
+          "bytes": 7504
+        },
+        {
+          "path": "results/phase17/lean_omega/admissible_k445_d3210.lean",
+          "sha256": "58dd4559a383cc666ee62d627600d3e3fbd5c8c9c6d8ad11ba054563d9319add",
+          "bytes": 15421
+        }
+      ]
+    },
+    {
+      "id": "H4_EH_31890",
+      "category": "Conditional Elliott-Halberstam (theta < 1, eps = 0)",
+      "headline_bound": "H_4 <= 31,890",
+      "regime": "Elliott-Halberstam (theta < 1, eps = 0, M_{3465,0} > 8)",
+      "k": 3465,
+      "diameter": 31890,
+      "verification_tier": "mpmath.iv (dps=40) + deterministic admissibility",
+      "reproduce_cmd": "uv run pytest tests/test_phase15_eh_multi_prime.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/eh_multi_prime_push.py",
+          "sha256": "30d490c66457ad5a5b4f3ba954f322d06ceb1eb1b056c0e9e85e433b4d31af64",
+          "bytes": 22214
+        },
+        {
+          "path": "results/phase15/eh_multi_prime_records.md",
+          "sha256": "d9ea7f170847fe9a9a348100f709c2df97a1fcffd4f22b7e8561f82902f199f2",
+          "bytes": 7576
+        }
+      ]
+    },
+    {
+      "id": "H5_EH_297160",
+      "category": "Conditional Elliott-Halberstam (theta < 1, eps = 0)",
+      "headline_bound": "H_5 <= 297,160",
+      "regime": "Elliott-Halberstam (theta < 1, eps = 0, M_{26370,0} > 10)",
+      "k": 26370,
+      "diameter": 297160,
+      "verification_tier": "mpmath.iv (dps=40) + deterministic admissibility (2,896 primes)",
+      "reproduce_cmd": "uv run pytest tests/test_phase16_deep_tuples.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/deep_tuple_compress.py",
+          "sha256": "0e846e9be72cf6fdff251bbb55976f867d8ea890887da8e69dbde731cf435d4e",
+          "bytes": 24765
+        },
+        {
+          "path": "results/phase16/deep_tuple_records.md",
+          "sha256": "01a35ded4dfe4c9ac88041e8edb877863bf3a1b9425696a2799add5e5903fe63",
+          "bytes": 7504
+        }
+      ]
+    },
+    {
+      "id": "H2_THETA05714_9960",
+      "category": "Conditional H_2 < 10,000 Frontier",
+      "headline_bound": "H_2 <= 9,960 at theta* = 0.5714443 (Core Lean 4 certified <= 9,996)",
+      "regime": "theta in (0.5714443, 0.99417), k = 1,223, eps = 3/512",
+      "k": 1223,
+      "diameter": 9960,
+      "verification_tier": "mpmath.iv (dps=40) + Core Lean 4 (admissible_k1223_d9996.lean)",
+      "reproduce_cmd": "uv run pytest tests/test_phase13_h2_kaioken.py tests/test_phase16_deep_tuples.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/h2_kaioken_pusher.py",
+          "sha256": "2f2acec0d4ba8f25987671b919778152ece889f4e6ba251a0c46356b3655f3c2",
+          "bytes": 18112
+        },
+        {
+          "path": "src/hl1_harness/deep_tuple_compress.py",
+          "sha256": "0e846e9be72cf6fdff251bbb55976f867d8ea890887da8e69dbde731cf435d4e",
+          "bytes": 24765
+        },
+        {
+          "path": "results/phase15/lean_records/admissible_k1223_d9996.lean",
+          "sha256": "7b45d2d1a03c993fd958fb5d4ea338c8ae45a1c1f9c582f1b24471e46fafc062",
+          "bytes": 26916
+        },
+        {
+          "path": "results/phase16/deep_tuple_records.md",
+          "sha256": "01a35ded4dfe4c9ac88041e8edb877863bf3a1b9425696a2799add5e5903fe63",
+          "bytes": 7504
+        }
+      ]
+    },
+    {
+      "id": "BARRIER_STD_20232",
+      "category": "Rigorous Method Barriers",
+      "headline_bound": "Classical-BV standard-simplex barrier H_2 >= 20,232",
+      "regime": "Standard simplex (eps = 0), theta < 1/2",
+      "k": null,
+      "diameter": 20232,
+      "verification_tier": "FLINT/Arb + mpmath.iv barrier proof",
+      "reproduce_cmd": "uv run python results/classical-bv-30634/barrier.py",
+      "artifacts": [
+        {
+          "path": "results/classical-bv-30634/barrier.py",
+          "sha256": "ee38a237959aaca1432d75b4e79b218c3632d704e071001affc94633fccb2a0c",
+          "bytes": 670
+        },
+        {
+          "path": "results/phase13/h2_10k_barrier_proof.md",
+          "sha256": "a9c32fede1b8d6130e445d2c674b23d995a14156a15d95529abf9aac84ac8ec7",
+          "bytes": 8031
+        }
+      ]
+    },
+    {
+      "id": "BARRIER_10K_KMAX1498",
+      "category": "Rigorous Method Barriers",
+      "headline_bound": "H_2 < 10,000 standard-simplex barrier: k_max(10k) = 1,498, theta_min >= 0.546689",
+      "regime": "Standard simplex (eps = 0), H(k) < 10,000",
+      "k": 1498,
+      "diameter": 10000,
+      "verification_tier": "mpmath.iv outward-rounded upper bound on M_k",
+      "reproduce_cmd": "uv run pytest tests/test_phase13_h2_10k_barrier.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/h2_10k_barrier.py",
+          "sha256": "e3a4a3b0e567f945797d0d7bef28ad64a1848827d276a426f44165670a0678fa",
+          "bytes": 36353
+        },
+        {
+          "path": "results/phase13/h2_10k_barrier_proof.md",
+          "sha256": "a9c32fede1b8d6130e445d2c674b23d995a14156a15d95529abf9aac84ac8ec7",
+          "bytes": 8031
+        }
+      ]
+    },
+    {
+      "id": "GUTH_MAYNARD_30_13",
+      "category": "Exact Zero-Density & ANTEDB+ Cascade",
+      "headline_bound": "A_max = 30/13 -> theta_ZD = 17/30, theta_aa = 2/15, Delta_GM = 1/60",
+      "regime": "Unconditional Guth-Maynard (2024) + Ingham + Huxley envelope",
+      "k": null,
+      "diameter": null,
+      "verification_tier": "Exact Fraction + Z3 + Core Lean 4 (guth_maynard_identities.lean)",
+      "reproduce_cmd": "uv run pytest tests/test_phase14_zero_density.py tests/test_phase15_lean_records.py -v",
+      "artifacts": [
+        {
+          "path": "src/hl1_harness/zero_density_antedb.py",
+          "sha256": "9b2d7f41966fdeea6c26b243b88e098d2bd2e8193045e144ffc079a49bd0a73c",
+          "bytes": 37168
+        },
+        {
+          "path": "results/phase15/lean_records/guth_maynard_identities.lean",
+          "sha256": "65034b8fdf4f329457efd6ab3f9e0bf98ed995d1502cc086cbe546478e63584b",
+          "bytes": 8622
+        }
+      ]
+    }
+  ],
+  "lean_certificates": [
+    {
+      "path": "results/phase12/lean_3409/admissible_k3409_d30634.lean",
+      "sha256": "e78a2f54ae3e4af78fd9c999fa8ca4d07655807cf34440d77380f8a1c228a5df",
+      "bytes": 61692,
+      "lines": 989,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase12/lean_3409/admissible_k3409_d30634.lean"
+    },
+    {
+      "path": "results/phase12/lean_3409/lp_dual_certificate.lean",
+      "sha256": "9ec1de236cb6885dca07506fbadf567d68028351d109fd3377323eb3e1e0671c",
+      "bytes": 10521,
+      "lines": 286,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase12/lean_3409/lp_dual_certificate.lean"
+    },
+    {
+      "path": "results/phase13/lean_h2_barrier/long_pair_lemma.lean",
+      "sha256": "674107e58410cfcc81a24b63804128080401e5010a263251af884e0e59fb4ed4",
+      "bytes": 3968,
+      "lines": 99,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase13/lean_h2_barrier/long_pair_lemma.lean"
+    },
+    {
+      "path": "results/phase14/lean_harman/buchstab_packing_soundness.lean",
+      "sha256": "1c4bcb26d714b3c8089298c67d979436b7557a9dca9f5040af4bfddb5da5e594",
+      "bytes": 7634,
+      "lines": 178,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase14/lean_harman/buchstab_packing_soundness.lean"
+    },
+    {
+      "path": "results/phase15/lean_records/admissible_k1223_d9996.lean",
+      "sha256": "7b45d2d1a03c993fd958fb5d4ea338c8ae45a1c1f9c582f1b24471e46fafc062",
+      "bytes": 26916,
+      "lines": 514,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase15/lean_records/admissible_k1223_d9996.lean"
+    },
+    {
+      "path": "results/phase15/lean_records/admissible_k54_d276.lean",
+      "sha256": "2c0c72d7217463ce7bfd5387d8cdbfb4dcd3b2595b215a2fa93eef84eaa8f4cb",
+      "bytes": 9787,
+      "lines": 268,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase15/lean_records/admissible_k54_d276.lean"
+    },
+    {
+      "path": "results/phase15/lean_records/guth_maynard_identities.lean",
+      "sha256": "65034b8fdf4f329457efd6ab3f9e0bf98ed995d1502cc086cbe546478e63584b",
+      "bytes": 8622,
+      "lines": 175,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase15/lean_records/guth_maynard_identities.lean"
+    },
+    {
+      "path": "results/phase16/lean_3feat/admissible_k3406_d30606.lean",
+      "sha256": "d0f62ed58215e514befd14b2627b687c291aaa4032a7cfb7ea08177ae84c21c6",
+      "bytes": 61660,
+      "lines": 989,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase16/lean_3feat/admissible_k3406_d30606.lean"
+    },
+    {
+      "path": "results/phase16/lean_3feat/three_feature_telescoping.lean",
+      "sha256": "16250b5759410da3d6d4427f40ab3caed0900df464cfaea235552562b63831ad",
+      "bytes": 6408,
+      "lines": 138,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase16/lean_3feat/three_feature_telescoping.lean"
+    },
+    {
+      "path": "results/phase17/lean_omega/admissible_k445_d3210.lean",
+      "sha256": "58dd4559a383cc666ee62d627600d3e3fbd5c8c9c6d8ad11ba054563d9319add",
+      "bytes": 15421,
+      "lines": 349,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase17/lean_omega/admissible_k445_d3210.lean"
+    },
+    {
+      "path": "results/phase17/lean_omega/exponent_pair_algebra.lean",
+      "sha256": "3fa158809b1dfe83251b08ec20b7afb5aa3f332a82dbed1d1143336ee4dc2e62",
+      "bytes": 8827,
+      "lines": 186,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase17/lean_omega/exponent_pair_algebra.lean"
+    },
+    {
+      "path": "results/phase17/lean_omega/four_feature_telescoping.lean",
+      "sha256": "06e6e693742df9174a0f7853c20e1232f0d0aee90279abdb521dfe8767d2c18f",
+      "bytes": 8347,
+      "lines": 187,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase17/lean_omega/four_feature_telescoping.lean"
+    },
+    {
+      "path": "results/phase17/lean_omega/sieve_parity_barrier.lean",
+      "sha256": "def428fc6e6c809c209a68dac96f624656b171ecec8b2706198073c72020888d",
+      "bytes": 7026,
+      "lines": 179,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase17/lean_omega/sieve_parity_barrier.lean"
+    },
+    {
+      "path": "results/phase6/lean_gaps/gap_m2_bv_k385_H2820.lean",
+      "sha256": "6a620a0fdb69b9e069d84b4ec8f35ad8538945f6984c7d41b6e69cf0c2eb90ca",
+      "bytes": 556,
+      "lines": 19,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_gaps/gap_m2_bv_k385_H2820.lean"
+    },
+    {
+      "path": "results/phase6/lean_gaps/gap_m2_eh_k5_H12.lean",
+      "sha256": "81fd04d83e0ae2fc345221654e6eb310f1be1618968b99897899af3edfa1f46e",
+      "bytes": 1904,
+      "lines": 35,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_gaps/gap_m2_eh_k5_H12.lean"
+    },
+    {
+      "path": "results/phase6/lean_gaps/gap_m3_bv_k29158_H351166.lean",
+      "sha256": "f15a0b08a84402a81ce8f42089cb80fc827aea1cb0202bf243d1c485d4b33f2a",
+      "bytes": 560,
+      "lines": 19,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_gaps/gap_m3_bv_k29158_H351166.lean"
+    },
+    {
+      "path": "results/phase6/lean_gaps/gap_m3_eh_k385_H2820.lean",
+      "sha256": "71b079e6aad13953bd170c753bf1ae8d11f89321863ef5a337d2727c3ffb4db8",
+      "bytes": 556,
+      "lines": 19,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_gaps/gap_m3_eh_k385_H2820.lean"
+    },
+    {
+      "path": "results/phase6/lean_gaps/gap_m4_bv_k1772604_H29050680.lean",
+      "sha256": "e841a019f7d240fb31a1dc84c0786208973bda1c02743b85125c9df0053b7164",
+      "bytes": 559,
+      "lines": 19,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_gaps/gap_m4_bv_k1772604_H29050680.lean"
+    },
+    {
+      "path": "results/phase6/lean_gaps/gap_m4_eh_k3560_H34930.lean",
+      "sha256": "2cfd3ffec61c7c9217c72e55f74a16f217db976296a0ec2336baf55f18f04662",
+      "bytes": 555,
+      "lines": 19,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_gaps/gap_m4_eh_k3560_H34930.lean"
+    },
+    {
+      "path": "results/phase6/lean_gaps/gap_m5_bv_k109257179_H2398660268.lean",
+      "sha256": "0cd84f76cd7ef39fe9629b1a43ac76141585cf5f3dc78ca2b7e27bf7ce537adc",
+      "bytes": 569,
+      "lines": 19,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_gaps/gap_m5_bv_k109257179_H2398660268.lean"
+    },
+    {
+      "path": "results/phase6/lean_gaps/gap_m5_eh_k29158_H351166.lean",
+      "sha256": "04b4b3210de781a537b21a261b24fd7745a643c848ffdc00c94230b674bf52a2",
+      "bytes": 560,
+      "lines": 19,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_gaps/gap_m5_eh_k29158_H351166.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k100_d572.lean",
+      "sha256": "4a044445a109a013c21f6c93e11152838477d0af867dc96c492f2d129c975f51",
+      "bytes": 2164,
+      "lines": 25,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k100_d572.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k105_d602.lean",
+      "sha256": "233ab1e94d2d715b0b1dce6ddd1ea6210dfb57748cac249ff64c0d25dff495e2",
+      "bytes": 2250,
+      "lines": 25,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k105_d602.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k10_d32.lean",
+      "sha256": "71629804bce9300b2d4d647586ecee83953a53ad896e2b511488a6b1e8dc1698",
+      "bytes": 810,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k10_d32.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k11_d36.lean",
+      "sha256": "948d9bbe11f71e73e8189f8620000e986fe9a5862aeeb60453052c03d2ac3bdc",
+      "bytes": 838,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k11_d36.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k12_d42.lean",
+      "sha256": "b8b27e5fbc1648f334c37c2e4858667282c34b33396ae2dec540c3503ecfdb7b",
+      "bytes": 844,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k12_d42.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k15_d56.lean",
+      "sha256": "547ddb09ef92b427008943f05c377873a046f28d789c05061a5d5579d54ad024",
+      "bytes": 888,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k15_d56.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k200_d1278.lean",
+      "sha256": "311c06fd1fb9ff7422f5e9fbf27470316c72f6e54833b2497d6fd1ded3b3765e",
+      "bytes": 3684,
+      "lines": 25,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k200_d1278.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k20_d80.lean",
+      "sha256": "cfa2c1d9c7ed0069ecce914d31f95d5f3c41fadb1157b951a62eeaae2bd6ded9",
+      "bytes": 966,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k20_d80.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k25_d110.lean",
+      "sha256": "c9da0074396b8d8cd4fc128bdaf2b52af6a189225b991e2e4e62925deab235e3",
+      "bytes": 1034,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k25_d110.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k2_d2.lean",
+      "sha256": "9d6ad78dc8fc5db09252f7962b3cf5454dd88eaaaaad63005eede0b537897fce",
+      "bytes": 697,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k2_d2.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k30_d136.lean",
+      "sha256": "cf94be648501cf9fbc67b6ff6472633dc9d53a21b85ce10ebcf26964ed3df016",
+      "bytes": 1108,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k30_d136.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k3_d6.lean",
+      "sha256": "7b77412326775280620e0e05ad10047305c10b1da0067b6a5d74fa353d41bec2",
+      "bytes": 719,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k3_d6.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k4_d8.lean",
+      "sha256": "a504cfa6b98a295ff2f1fdb9949e7e35c5cdb085b7b100a48c90b97eec0482e6",
+      "bytes": 725,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k4_d8.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k50_d246.lean",
+      "sha256": "2a6974e83880337873c3b547ea051351e879172d6ace8ad4811b7a86394d5ff9",
+      "bytes": 1394,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k50_d246.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k54_d270.lean",
+      "sha256": "1d648bdef13d3453221eff502e064b24de85b4a16b73fa775e27a101dc821a7d",
+      "bytes": 1454,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k54_d270.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k5_d12.lean",
+      "sha256": "ff36ad862eff3e182ddb5e0dedf65bb91ee288ce6098cbf9f821e38cc8f46b24",
+      "bytes": 753,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k5_d12.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k6_d16.lean",
+      "sha256": "6e105e1b50520ca857fcef238c529bd33d9b81c62efa1684aefd959ece14ccff",
+      "bytes": 761,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k6_d16.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k7_d20.lean",
+      "sha256": "4e35ed9b71d9de024f7511604c6d65498961ff6a1451ed6a56faf110cd2e9a98",
+      "bytes": 783,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k7_d20.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k8_d26.lean",
+      "sha256": "d4808456224ba5f06028acd72d69aa8246ed5ea3bd8a873e1ff60172b0d6fbe4",
+      "bytes": 791,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k8_d26.lean"
+    },
+    {
+      "path": "results/phase6/lean_tuples/admissible_k9_d30.lean",
+      "sha256": "03561a52a04340e1f63a4cbb8e5ff5eb65b47bcf784a3ee145f135ea5d1a80b4",
+      "bytes": 799,
+      "lines": 22,
+      "hygiene_clean": true,
+      "reproduce_cmd": "lean results/phase6/lean_tuples/admissible_k9_d30.lean"
+    }
+  ],
+  "checksum_index": {
+    "results/classical-bv-30634/barrier.py": "ee38a237959aaca1432d75b4e79b218c3632d704e071001affc94633fccb2a0c",
+    "results/classical-bv-30634/tuple-3409.txt": "70cd1d0fc40744de0ed6d9b965bf2871bf7cbfb56aa48fc0ec93cc849fc29b8a",
+    "results/classical-bv-30634/witness.json": "76733be771d6e60fd0c5a8b3dcf01570dfa336fff481e43a94694798c5ead721",
+    "results/phase12/lean_3409/admissible_k3409_d30634.lean": "e78a2f54ae3e4af78fd9c999fa8ca4d07655807cf34440d77380f8a1c228a5df",
+    "results/phase12/lean_3409/lp_dual_certificate.lean": "9ec1de236cb6885dca07506fbadf567d68028351d109fd3377323eb3e1e0671c",
+    "results/phase13/h2_10k_barrier_proof.md": "a9c32fede1b8d6130e445d2c674b23d995a14156a15d95529abf9aac84ac8ec7",
+    "results/phase13/lean_h2_barrier/long_pair_lemma.lean": "674107e58410cfcc81a24b63804128080401e5010a263251af884e0e59fb4ed4",
+    "results/phase14/lean_harman/buchstab_packing_soundness.lean": "1c4bcb26d714b3c8089298c67d979436b7557a9dca9f5040af4bfddb5da5e594",
+    "results/phase15/eh_multi_prime_records.md": "d9ea7f170847fe9a9a348100f709c2df97a1fcffd4f22b7e8561f82902f199f2",
+    "results/phase15/h2_3407_report.md": "edc7ff7ff360f5b752116019ebeeb47af5d309c8efbe733f5718ebe8d1ee93b2",
+    "results/phase15/h3_sub2500k_report.md": "25e2f575510b12486bfebeaa2b1d2ca190651f98c504b7fdf750101a92ad00cf",
+    "results/phase15/h6_and_higher_certificates.md": "c746e2deb0f494a9a0653ce6979f610eb6b72fde547d931e98e274c231e7adce",
+    "results/phase15/lean_records/admissible_k1223_d9996.lean": "7b45d2d1a03c993fd958fb5d4ea338c8ae45a1c1f9c582f1b24471e46fafc062",
+    "results/phase15/lean_records/admissible_k54_d276.lean": "2c0c72d7217463ce7bfd5387d8cdbfb4dcd3b2595b215a2fa93eef84eaa8f4cb",
+    "results/phase15/lean_records/guth_maynard_identities.lean": "65034b8fdf4f329457efd6ab3f9e0bf98ed995d1502cc086cbe546478e63584b",
+    "results/phase16/deep_tuple_records.md": "01a35ded4dfe4c9ac88041e8edb877863bf3a1b9425696a2799add5e5903fe63",
+    "results/phase16/h2_3feat_pair_report.md": "a87f1cd3da5e50a20b6e08faa7abcf23bbdcbd909bcb712f5759a8e36057f754",
+    "results/phase16/lean_3feat/admissible_k3406_d30606.lean": "d0f62ed58215e514befd14b2627b687c291aaa4032a7cfb7ea08177ae84c21c6",
+    "results/phase16/lean_3feat/three_feature_telescoping.lean": "16250b5759410da3d6d4427f40ab3caed0900df464cfaea235552562b63831ad",
+    "results/phase17/lean_omega/admissible_k445_d3210.lean": "58dd4559a383cc666ee62d627600d3e3fbd5c8c9c6d8ad11ba054563d9319add",
+    "results/phase17/lean_omega/exponent_pair_algebra.lean": "3fa158809b1dfe83251b08ec20b7afb5aa3f332a82dbed1d1143336ee4dc2e62",
+    "results/phase17/lean_omega/four_feature_telescoping.lean": "06e6e693742df9174a0f7853c20e1232f0d0aee90279abdb521dfe8767d2c18f",
+    "results/phase17/lean_omega/sieve_parity_barrier.lean": "def428fc6e6c809c209a68dac96f624656b171ecec8b2706198073c72020888d",
+    "results/phase6/lean_gaps/gap_m2_bv_k385_H2820.lean": "6a620a0fdb69b9e069d84b4ec8f35ad8538945f6984c7d41b6e69cf0c2eb90ca",
+    "results/phase6/lean_gaps/gap_m2_eh_k5_H12.lean": "81fd04d83e0ae2fc345221654e6eb310f1be1618968b99897899af3edfa1f46e",
+    "results/phase6/lean_gaps/gap_m3_bv_k29158_H351166.lean": "f15a0b08a84402a81ce8f42089cb80fc827aea1cb0202bf243d1c485d4b33f2a",
+    "results/phase6/lean_gaps/gap_m3_eh_k385_H2820.lean": "71b079e6aad13953bd170c753bf1ae8d11f89321863ef5a337d2727c3ffb4db8",
+    "results/phase6/lean_gaps/gap_m4_bv_k1772604_H29050680.lean": "e841a019f7d240fb31a1dc84c0786208973bda1c02743b85125c9df0053b7164",
+    "results/phase6/lean_gaps/gap_m4_eh_k3560_H34930.lean": "2cfd3ffec61c7c9217c72e55f74a16f217db976296a0ec2336baf55f18f04662",
+    "results/phase6/lean_gaps/gap_m5_bv_k109257179_H2398660268.lean": "0cd84f76cd7ef39fe9629b1a43ac76141585cf5f3dc78ca2b7e27bf7ce537adc",
+    "results/phase6/lean_gaps/gap_m5_eh_k29158_H351166.lean": "04b4b3210de781a537b21a261b24fd7745a643c848ffdc00c94230b674bf52a2",
+    "results/phase6/lean_tuples/admissible_k100_d572.lean": "4a044445a109a013c21f6c93e11152838477d0af867dc96c492f2d129c975f51",
+    "results/phase6/lean_tuples/admissible_k105_d602.lean": "233ab1e94d2d715b0b1dce6ddd1ea6210dfb57748cac249ff64c0d25dff495e2",
+    "results/phase6/lean_tuples/admissible_k10_d32.lean": "71629804bce9300b2d4d647586ecee83953a53ad896e2b511488a6b1e8dc1698",
+    "results/phase6/lean_tuples/admissible_k11_d36.lean": "948d9bbe11f71e73e8189f8620000e986fe9a5862aeeb60453052c03d2ac3bdc",
+    "results/phase6/lean_tuples/admissible_k12_d42.lean": "b8b27e5fbc1648f334c37c2e4858667282c34b33396ae2dec540c3503ecfdb7b",
+    "results/phase6/lean_tuples/admissible_k15_d56.lean": "547ddb09ef92b427008943f05c377873a046f28d789c05061a5d5579d54ad024",
+    "results/phase6/lean_tuples/admissible_k200_d1278.lean": "311c06fd1fb9ff7422f5e9fbf27470316c72f6e54833b2497d6fd1ded3b3765e",
+    "results/phase6/lean_tuples/admissible_k20_d80.lean": "cfa2c1d9c7ed0069ecce914d31f95d5f3c41fadb1157b951a62eeaae2bd6ded9",
+    "results/phase6/lean_tuples/admissible_k25_d110.lean": "c9da0074396b8d8cd4fc128bdaf2b52af6a189225b991e2e4e62925deab235e3",
+    "results/phase6/lean_tuples/admissible_k2_d2.lean": "9d6ad78dc8fc5db09252f7962b3cf5454dd88eaaaaad63005eede0b537897fce",
+    "results/phase6/lean_tuples/admissible_k30_d136.lean": "cf94be648501cf9fbc67b6ff6472633dc9d53a21b85ce10ebcf26964ed3df016",
+    "results/phase6/lean_tuples/admissible_k3_d6.lean": "7b77412326775280620e0e05ad10047305c10b1da0067b6a5d74fa353d41bec2",
+    "results/phase6/lean_tuples/admissible_k4_d8.lean": "a504cfa6b98a295ff2f1fdb9949e7e35c5cdb085b7b100a48c90b97eec0482e6",
+    "results/phase6/lean_tuples/admissible_k50_d246.lean": "2a6974e83880337873c3b547ea051351e879172d6ace8ad4811b7a86394d5ff9",
+    "results/phase6/lean_tuples/admissible_k54_d270.lean": "1d648bdef13d3453221eff502e064b24de85b4a16b73fa775e27a101dc821a7d",
+    "results/phase6/lean_tuples/admissible_k5_d12.lean": "ff36ad862eff3e182ddb5e0dedf65bb91ee288ce6098cbf9f821e38cc8f46b24",
+    "results/phase6/lean_tuples/admissible_k6_d16.lean": "6e105e1b50520ca857fcef238c529bd33d9b81c62efa1684aefd959ece14ccff",
+    "results/phase6/lean_tuples/admissible_k7_d20.lean": "4e35ed9b71d9de024f7511604c6d65498961ff6a1451ed6a56faf110cd2e9a98",
+    "results/phase6/lean_tuples/admissible_k8_d26.lean": "d4808456224ba5f06028acd72d69aa8246ed5ea3bd8a873e1ff60172b0d6fbe4",
+    "results/phase6/lean_tuples/admissible_k9_d30.lean": "03561a52a04340e1f63a4cbb8e5ff5eb65b47bcf784a3ee145f135ea5d1a80b4",
+    "src/hl1_harness/arb_layercake_fast.py": "c60a958baf357d93c073224a6bf176b4600b8ac6fc8ba5bd22ffcff2f66068a6",
+    "src/hl1_harness/deep_tuple_compress.py": "0e846e9be72cf6fdff251bbb55976f867d8ea890887da8e69dbde731cf435d4e",
+    "src/hl1_harness/eh_multi_prime_push.py": "30d490c66457ad5a5b4f3ba954f322d06ceb1eb1b056c0e9e85e433b4d31af64",
+    "src/hl1_harness/h2_10k_barrier.py": "e3a4a3b0e567f945797d0d7bef28ad64a1848827d276a426f44165670a0678fa",
+    "src/hl1_harness/h2_3407_pusher.py": "075d69fa137d6cbc19ed1a0be75342312232f35d3f5ca5b8d89d012b23fb8e58",
+    "src/hl1_harness/h2_3feat_dft_pair.py": "5e15c17567206b338954085a24591b13ba323cd26b960e5976d6085f8b3393c8",
+    "src/hl1_harness/h2_kaioken_pusher.py": "2f2acec0d4ba8f25987671b919778152ece889f4e6ba251a0c46356b3655f3c2",
+    "src/hl1_harness/h3_sub_2500k.py": "69648aec678506d486fbda76ecf1e35d65a69904e3d9a06da7b41bd1404add16",
+    "src/hl1_harness/h6_and_higher_gaps.py": "14ba6127521142296e0b9cea0ed5c9593d0ff555b44d58f562245fe3b0a498d3",
+    "src/hl1_harness/zero_density_antedb.py": "9b2d7f41966fdeea6c26b243b88e098d2bd2e8193045e144ffc079a49bd0a73c"
+  }
+}

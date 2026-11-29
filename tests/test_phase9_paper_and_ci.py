@@ -197,6 +197,58 @@ def test_paper_contains_phase12_and_phase13_sync() -> None:
         assert cert_token in tex, f"Missing Phase 12/13 certifier token {cert_token!r} in paper/main.tex"
 
 
+def test_paper_contains_phase15_to_17_v2_sync() -> None:
+    tex = PAPER_PATH.read_text(encoding="utf-8")
+
+    # Phase 15-17 classical-BV multi-prime gap records (H_2 .. H_6)
+    for token in (
+        "30{,}582",
+        "3{,}404",
+        "30{,}596",
+        "3{,}407",
+        "30{,}634",
+        "2{,}623{,}238",
+        "196{,}500",
+        "202{,}117{,}076",
+        "13{,}792{,}200{,}895",
+        "912{,}763{,}750{,}397",
+    ):
+        assert token in tex, f"Missing Phase 15-17 classical-BV record token {token!r} in paper/main.tex"
+
+    # Formal barriers, conditional frontiers, and smooth-moduli Dickman obstruction
+    for barrier_token in (
+        "20{,}232",
+        "1{,}498",
+        "0.546689",
+        "9{,}960",
+        "0.5714",
+        "270",
+        "3{,}198",
+        "31{,}890",
+        "297{,}160",
+        "0.01340",
+    ):
+        assert barrier_token in tex, f"Missing barrier/frontier token {barrier_token!r} in paper/main.tex"
+
+    # Guth-Maynard, 5D/6D octree, Chen/Wu switching, Lean 4 count, cold-start referee, bundle_v2
+    for infra_token in (
+        "30/13",
+        "17/30",
+        "2/15",
+        "5/39",
+        "0.7438",
+        "octree\\_colgen\\_5d.py",
+        "harman\\_6d\\_adaptive.py",
+        "bhp\\_exact\\_octree\\_lp.py",
+        "41",
+        "cold\\_start\\_referee.py",
+        "results/bundle\\_v2/",
+        "GuthMaynard2024",
+    ):
+        assert infra_token in tex, f"Missing Phase 15-17 infrastructure token {infra_token!r} in paper/main.tex"
+
+
+
 # ---------------------------------------------------------------------------
 # 2. .github/workflows/verify.yml checks
 # ---------------------------------------------------------------------------
