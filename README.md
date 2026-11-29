@@ -2,13 +2,17 @@
 
 Verification kernel, evolutionary sieve/tuple search engine, and outward-rounded interval-arithmetic certifier for **First Hardy–Littlewood** and **bounded gaps between primes** research.
 
-> **Highlighted Computer-Verified Result (Phase 7):** Using classical Bombieri–Vinogradov ($\theta = 1/2$), Maynard (2015) Theorem 4.1, outward-rounded `mpmath.iv` interval arithmetic on the exponential-tilted separable ansatz $g(t) = e^{-Bt}(1+At)^{-\beta}$ (`M_23787(F) >= 8.0000120788 > 8`), and a deterministically verified Sutherland-compressed admissible $23{,}787$-tuple (`H(23,787) <= 266,024`), this repo certifies:
+> **Highlighted Computer-Verified Results (Phase 8):** Using classical Bombieri–Vinogradov ($\theta = 1/2$), Maynard (2015) Theorem 4.1, outward-rounded `mpmath.iv` interval arithmetic (192-layer layer-cake Chernoff bound on $g(t) = e^{-Bt}(1+At)^{-\beta}$), and a deterministically verified multi-offset Sutherland admissible tuple, this repo certifies:
 >
-> $$H_2 = \liminf_{n \to \infty} (p_{n+2} - p_n) \le 266{,}024$$
+> - **$H_2 = \liminf_{n \to \infty} (p_{n+2} - p_n) \le 168{,}828$** ($k = 15{,}707$, $M_{15707} \ge 8.000021 > 8$; **−57.6%** vs. Polymath8b's `398,130` and Stadlmann's `396,506`) — [results/phase8/h2_pushed_certificate.md](results/phase8/h2_pushed_certificate.md)
+> - **$H_3 = \liminf_{n \to \infty} (p_{n+3} - p_n) \le 22{,}609{,}392$** ($k = 1{,}400{,}571$, $M_k \ge 12.000003 > 12$) — [results/phase8/h3_h4_certificates.md](results/phase8/h3_h4_certificates.md)
+> - **$H_4 = \liminf_{n \to \infty} (p_{n+4} - p_n) \le 1{,}784{,}395{,}719$** ($k = 82{,}382{,}813$, $M_k \ge 16.000106 > 16$) — [results/phase8/h3_h4_certificates.md](results/phase8/h3_h4_certificates.md)
+> - **Primes in Short Intervals** (Z3 + Harman reproducing Baker–Harman–Pintz $\theta = 0.525$) — [results/phase8/short_intervals_report.md](results/phase8/short_intervals_report.md)
+> - **Goldbach Exceptional Set** (Z3 Pintz $\Delta = 0.72$ + exact FFT Circle Method) — [results/phase8/goldbach_exceptional_report.md](results/phase8/goldbach_exceptional_report.md)
 >
-> (132,106 below Polymath8b's `398,130` and 130,482 below Stadlmann's `396,506`). See [results/phase7/H2_266024_certificate.md](results/phase7/H2_266024_certificate.md), [results/phase7/coupled_chen_report.md](results/phase7/coupled_chen_report.md), and [results/phase6/multi_prime_gaps.md](results/phase6/multi_prime_gaps.md). Reproduce with:
+> Reproduce all Phase 8 certificates in ~15 seconds with:
 > ```bash
-> uv run pytest tests/test_phase7_multipole_iv.py tests/test_phase7_large_k_tuples.py -v
+> uv run pytest tests/test_phase8_h2_push.py tests/test_phase8_h3_h4.py tests/test_phase8_short_intervals.py tests/test_phase8_goldbach.py -v
 > ```
 
 ## Components
