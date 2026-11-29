@@ -8,7 +8,7 @@ in `hl1-harness`.
 
 - **Schema version**: `2.0.0`
 - **Flagship certified bounds**: `15`
-- **Standalone Core Lean 4 certificates**: `41` (`5,154` lines, `266,110` bytes, hygiene clean: `True`)
+- **Standalone Core Lean 4 certificates**: `41` (`5,156` lines, `261,081` bytes, hygiene clean: `True`)
 - **Total SHA-256-tracked files**: `61`
 
 ## One-Command Integrity & Tamper Verification
@@ -44,44 +44,44 @@ and compile directly with `lean <file>`.
 
 | Certificate Path | Lines | Bytes | SHA-256 (prefix) | Clean |
 |---|---:|---:|---|:---:|
-| `results/phase12/lean_3409/admissible_k3409_d30634.lean` | 989 | 61,692 | `e78a2f54ae3e4af7` | PASS |
-| `results/phase12/lean_3409/lp_dual_certificate.lean` | 286 | 10,521 | `9ec1de236cb6885d` | PASS |
-| `results/phase13/lean_h2_barrier/long_pair_lemma.lean` | 99 | 3,968 | `674107e58410cfcc` | PASS |
-| `results/phase14/lean_harman/buchstab_packing_soundness.lean` | 178 | 7,634 | `1c4bcb26d714b3c8` | PASS |
-| `results/phase15/lean_records/admissible_k1223_d9996.lean` | 514 | 26,916 | `7b45d2d1a03c993f` | PASS |
-| `results/phase15/lean_records/admissible_k54_d276.lean` | 268 | 9,787 | `2c0c72d7217463ce` | PASS |
-| `results/phase15/lean_records/guth_maynard_identities.lean` | 175 | 8,622 | `65034b8fdf4f3294` | PASS |
-| `results/phase16/lean_3feat/admissible_k3406_d30606.lean` | 989 | 61,660 | `d0f62ed58215e514` | PASS |
-| `results/phase16/lean_3feat/three_feature_telescoping.lean` | 138 | 6,408 | `16250b5759410da3` | PASS |
-| `results/phase17/lean_omega/admissible_k445_d3210.lean` | 349 | 15,421 | `58dd4559a383cc66` | PASS |
-| `results/phase17/lean_omega/exponent_pair_algebra.lean` | 186 | 8,827 | `3fa158809b1dfe83` | PASS |
-| `results/phase17/lean_omega/four_feature_telescoping.lean` | 187 | 8,347 | `06e6e693742df917` | PASS |
-| `results/phase17/lean_omega/sieve_parity_barrier.lean` | 179 | 7,026 | `def428fc6e6c809c` | PASS |
-| `results/phase6/lean_gaps/gap_m2_bv_k385_H2820.lean` | 19 | 556 | `6a620a0fdb69b9e0` | PASS |
-| `results/phase6/lean_gaps/gap_m2_eh_k5_H12.lean` | 35 | 1,904 | `81fd04d83e0ae2fc` | PASS |
-| `results/phase6/lean_gaps/gap_m3_bv_k29158_H351166.lean` | 19 | 560 | `f15a0b08a84402a8` | PASS |
-| `results/phase6/lean_gaps/gap_m3_eh_k385_H2820.lean` | 19 | 556 | `71b079e6aad13953` | PASS |
-| `results/phase6/lean_gaps/gap_m4_bv_k1772604_H29050680.lean` | 19 | 559 | `e841a019f7d240fb` | PASS |
-| `results/phase6/lean_gaps/gap_m4_eh_k3560_H34930.lean` | 19 | 555 | `2cfd3ffec61c7c92` | PASS |
-| `results/phase6/lean_gaps/gap_m5_bv_k109257179_H2398660268.lean` | 19 | 569 | `0cd84f76cd7ef39f` | PASS |
-| `results/phase6/lean_gaps/gap_m5_eh_k29158_H351166.lean` | 19 | 560 | `04b4b3210de781a5` | PASS |
-| `results/phase6/lean_tuples/admissible_k100_d572.lean` | 25 | 2,164 | `4a044445a109a013` | PASS |
-| `results/phase6/lean_tuples/admissible_k105_d602.lean` | 25 | 2,250 | `233ab1e94d2d715b` | PASS |
-| `results/phase6/lean_tuples/admissible_k10_d32.lean` | 22 | 810 | `71629804bce9300b` | PASS |
-| `results/phase6/lean_tuples/admissible_k11_d36.lean` | 22 | 838 | `948d9bbe11f71e73` | PASS |
-| `results/phase6/lean_tuples/admissible_k12_d42.lean` | 22 | 844 | `b8b27e5fbc1648f3` | PASS |
-| `results/phase6/lean_tuples/admissible_k15_d56.lean` | 22 | 888 | `547ddb09ef92b427` | PASS |
-| `results/phase6/lean_tuples/admissible_k200_d1278.lean` | 25 | 3,684 | `311c06fd1fb9ff74` | PASS |
-| `results/phase6/lean_tuples/admissible_k20_d80.lean` | 22 | 966 | `cfa2c1d9c7ed0069` | PASS |
-| `results/phase6/lean_tuples/admissible_k25_d110.lean` | 22 | 1,034 | `c9da0074396b8d8c` | PASS |
-| `results/phase6/lean_tuples/admissible_k2_d2.lean` | 22 | 697 | `9d6ad78dc8fc5db0` | PASS |
-| `results/phase6/lean_tuples/admissible_k30_d136.lean` | 22 | 1,108 | `cf94be648501cf9f` | PASS |
-| `results/phase6/lean_tuples/admissible_k3_d6.lean` | 22 | 719 | `7b77412326775280` | PASS |
-| `results/phase6/lean_tuples/admissible_k4_d8.lean` | 22 | 725 | `a504cfa6b98a295f` | PASS |
-| `results/phase6/lean_tuples/admissible_k50_d246.lean` | 22 | 1,394 | `2a6974e838803378` | PASS |
-| `results/phase6/lean_tuples/admissible_k54_d270.lean` | 22 | 1,454 | `1d648bdef13d3453` | PASS |
-| `results/phase6/lean_tuples/admissible_k5_d12.lean` | 22 | 753 | `ff36ad862eff3e18` | PASS |
-| `results/phase6/lean_tuples/admissible_k6_d16.lean` | 22 | 761 | `6e105e1b50520ca8` | PASS |
-| `results/phase6/lean_tuples/admissible_k7_d20.lean` | 22 | 783 | `4e35ed9b71d9de02` | PASS |
-| `results/phase6/lean_tuples/admissible_k8_d26.lean` | 22 | 791 | `d4808456224ba5f0` | PASS |
-| `results/phase6/lean_tuples/admissible_k9_d30.lean` | 22 | 799 | `03561a52a04340e1` | PASS |
+| `results/phase12/lean_3409/admissible_k3409_d30634.lean` | 989 | 60,703 | `a9b8c707d952218c` | PASS |
+| `results/phase12/lean_3409/lp_dual_certificate.lean` | 286 | 10,235 | `077551ac14936ab6` | PASS |
+| `results/phase13/lean_h2_barrier/long_pair_lemma.lean` | 99 | 3,869 | `f9b4650262a41d8d` | PASS |
+| `results/phase14/lean_harman/buchstab_packing_soundness.lean` | 178 | 7,456 | `5eb3a3ba8a909555` | PASS |
+| `results/phase15/lean_records/admissible_k1223_d9996.lean` | 514 | 26,402 | `c82923d13423db81` | PASS |
+| `results/phase15/lean_records/admissible_k54_d276.lean` | 268 | 9,519 | `30dbce58871400d2` | PASS |
+| `results/phase15/lean_records/guth_maynard_identities.lean` | 175 | 8,447 | `f30e11caa184cb5f` | PASS |
+| `results/phase16/lean_3feat/admissible_k3406_d30606.lean` | 989 | 60,671 | `a6ccf86a09a8048f` | PASS |
+| `results/phase16/lean_3feat/three_feature_telescoping.lean` | 138 | 6,270 | `e7e715621f8537f2` | PASS |
+| `results/phase17/lean_omega/admissible_k445_d3210.lean` | 349 | 15,072 | `97cb601a8f0eea10` | PASS |
+| `results/phase17/lean_omega/exponent_pair_algebra.lean` | 188 | 8,766 | `85ad063f4207d6f8` | PASS |
+| `results/phase17/lean_omega/four_feature_telescoping.lean` | 187 | 8,160 | `00ea3654ead4e2dd` | PASS |
+| `results/phase17/lean_omega/sieve_parity_barrier.lean` | 179 | 6,847 | `edefd468e62c24e6` | PASS |
+| `results/phase6/lean_gaps/gap_m2_bv_k385_H2820.lean` | 19 | 537 | `ae07d8297d391f1f` | PASS |
+| `results/phase6/lean_gaps/gap_m2_eh_k5_H12.lean` | 35 | 1,869 | `03083c108205cdb7` | PASS |
+| `results/phase6/lean_gaps/gap_m3_bv_k29158_H351166.lean` | 19 | 541 | `7b342b41ceb8c8af` | PASS |
+| `results/phase6/lean_gaps/gap_m3_eh_k385_H2820.lean` | 19 | 537 | `fd391b96b8de535f` | PASS |
+| `results/phase6/lean_gaps/gap_m4_bv_k1772604_H29050680.lean` | 19 | 540 | `afea96ffb6e6c423` | PASS |
+| `results/phase6/lean_gaps/gap_m4_eh_k3560_H34930.lean` | 19 | 536 | `d5a9aaa6b8a572db` | PASS |
+| `results/phase6/lean_gaps/gap_m5_bv_k109257179_H2398660268.lean` | 19 | 550 | `3c3426b5511d3780` | PASS |
+| `results/phase6/lean_gaps/gap_m5_eh_k29158_H351166.lean` | 19 | 541 | `d57b4c383c735488` | PASS |
+| `results/phase6/lean_tuples/admissible_k100_d572.lean` | 25 | 2,139 | `1a8f267b75e3bb30` | PASS |
+| `results/phase6/lean_tuples/admissible_k105_d602.lean` | 25 | 2,225 | `94ef3dfc4a8cc376` | PASS |
+| `results/phase6/lean_tuples/admissible_k10_d32.lean` | 22 | 788 | `72d0525dae184ac7` | PASS |
+| `results/phase6/lean_tuples/admissible_k11_d36.lean` | 22 | 816 | `789cc5602786d5e4` | PASS |
+| `results/phase6/lean_tuples/admissible_k12_d42.lean` | 22 | 822 | `2fcad12013835eaa` | PASS |
+| `results/phase6/lean_tuples/admissible_k15_d56.lean` | 22 | 866 | `845f936c1bae1d69` | PASS |
+| `results/phase6/lean_tuples/admissible_k200_d1278.lean` | 25 | 3,659 | `3739c6f4c1dbbc55` | PASS |
+| `results/phase6/lean_tuples/admissible_k20_d80.lean` | 22 | 944 | `57a0ee1fbf343ada` | PASS |
+| `results/phase6/lean_tuples/admissible_k25_d110.lean` | 22 | 1,012 | `80f9901cb2ea4c81` | PASS |
+| `results/phase6/lean_tuples/admissible_k2_d2.lean` | 22 | 675 | `4133886b2b2cbb1e` | PASS |
+| `results/phase6/lean_tuples/admissible_k30_d136.lean` | 22 | 1,086 | `ca63fe64c93498f0` | PASS |
+| `results/phase6/lean_tuples/admissible_k3_d6.lean` | 22 | 697 | `d87b5bbe61460b8d` | PASS |
+| `results/phase6/lean_tuples/admissible_k4_d8.lean` | 22 | 703 | `9e6ca13a6ac611d3` | PASS |
+| `results/phase6/lean_tuples/admissible_k50_d246.lean` | 22 | 1,372 | `a8326014a6102008` | PASS |
+| `results/phase6/lean_tuples/admissible_k54_d270.lean` | 22 | 1,432 | `b07bba280cc93d7f` | PASS |
+| `results/phase6/lean_tuples/admissible_k5_d12.lean` | 22 | 731 | `3784ab758a067ec1` | PASS |
+| `results/phase6/lean_tuples/admissible_k6_d16.lean` | 22 | 739 | `9779b565e3009f76` | PASS |
+| `results/phase6/lean_tuples/admissible_k7_d20.lean` | 22 | 761 | `f4a7f8a3b3da56f1` | PASS |
+| `results/phase6/lean_tuples/admissible_k8_d26.lean` | 22 | 769 | `bafdbe06fdc0f95b` | PASS |
+| `results/phase6/lean_tuples/admissible_k9_d30.lean` | 22 | 777 | `38d03fee10b2ec09` | PASS |

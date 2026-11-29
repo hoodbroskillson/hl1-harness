@@ -51,9 +51,15 @@ import numpy as np
 from hl1_harness.singular_series import primes_up_to, singular_series
 
 
-def _iv_bounds(val: mpmath.iv.mpf) -> tuple[float, float]:
-    """Extract conservative outward-rounded (lower, upper) Python floats."""
-    return float(val.a), float(val.b)
+def _iv_bounds(val: mpmath.iv.mpf, dps: int = 60) -> tuple[float, float]:
+    """Extract strictly outward-rounded IEEE-754 (lower, upper) Python floats."""
+    lo, hi = float(val.a), float(val.b)
+    with mpmath.workdps(dps):
+        if mpmath.mpf(lo) > val.a:
+            lo = math.nextafter(lo, -math.inf)
+        if mpmath.mpf(hi) < val.b:
+            hi = math.nextafter(hi, math.inf)
+    return lo, hi
 
 
 def _frac_to_iv(val: Fraction, dps: int = 50) -> mpmath.iv.mpf:

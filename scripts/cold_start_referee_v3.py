@@ -117,7 +117,7 @@ def verify_bundle_v2_manifest(repo_root: Path) -> dict[str, Any]:
             missing_files.append(rel_path)
             return
         if rel_path not in disk_cache:
-            raw = full_path.read_bytes()
+            raw = full_path.read_bytes().replace(b"\r\n", b"\n")
             disk_cache[rel_path] = (hashlib.sha256(raw).hexdigest(), len(raw))
         actual_sha, actual_bytes = disk_cache[rel_path]
         if actual_sha != expected_sha:
@@ -252,7 +252,7 @@ def verify_admissible_tuple_raw(
 def verify_tuple_3404_world_record(repo_root: Path) -> dict[str, Any]:
     """Re-verify tuple-3409.txt[5:3409] (k=3,404, diam=30,582, all 478 primes p <= 3,404)."""
     tuple_path = repo_root / "results" / "classical-bv-30634" / "tuple-3409.txt"
-    raw_bytes = tuple_path.read_bytes()
+    raw_bytes = tuple_path.read_bytes().replace(b"\r\n", b"\n")
     sha256_hex = hashlib.sha256(raw_bytes).hexdigest()
     all_vals = [int(line.strip()) for line in raw_bytes.decode("utf-8").splitlines() if line.strip()]
 

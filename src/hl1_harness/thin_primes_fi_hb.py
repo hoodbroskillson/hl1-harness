@@ -266,7 +266,12 @@ def compute_fi_constant_iv(dps: int = 50) -> tuple[float, float]:
         pi_iv = mpmath.iv.pi
         vol = (g14 * g14) / (6 * mpmath.iv.sqrt(2 * pi_iv))
         kappa = (4 / pi_iv) * vol
-        return float(kappa.a), float(kappa.b)
+        lo, hi = float(kappa.a), float(kappa.b)
+        if mpmath.mpf(lo) > kappa.a:
+            lo = math.nextafter(lo, -math.inf)
+        if mpmath.mpf(hi) < kappa.b:
+            hi = math.nextafter(hi, math.inf)
+        return lo, hi
 
 
 def compute_hb_constant_estimate(prime_limit: int = 20_000) -> dict[str, float]:

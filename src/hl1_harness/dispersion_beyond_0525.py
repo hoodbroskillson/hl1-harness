@@ -23,6 +23,7 @@ Uses Z3 (`dispersion_axioms.py`, `symbolic_search.py`, `exponent_pair_engine.py`
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass, field
 from fractions import Fraction
 from pathlib import Path
@@ -47,6 +48,17 @@ def _frac_to_iv(val: Fraction, dps: int = 50) -> mpmath.iv.mpf:
     """Convert an exact Fraction to an outward-rounded mpmath.iv interval."""
     with mpmath.workdps(dps):
         return mpmath.iv.mpf(val.numerator) / mpmath.iv.mpf(val.denominator)
+
+
+def _iv_bounds(x: mpmath.iv.mpf, dps: int = 60) -> tuple[float, float]:
+    """Extract strictly outward-rounded IEEE-754 (lo, hi) floats from an mpmath.iv interval."""
+    lo, hi = float(x.a), float(x.b)
+    with mpmath.workdps(dps):
+        if mpmath.mpf(lo) > x.a:
+            lo = math.nextafter(lo, -math.inf)
+        if mpmath.mpf(hi) < x.b:
+            hi = math.nextafter(hi, math.inf)
+    return lo, hi
 
 
 # ---------------------------------------------------------------------------
@@ -313,6 +325,7 @@ class SmoothDispersionAnalyzer:
                 binding_labels.append(label)
 
         iv_theta = _frac_to_iv(opt_theta, dps=dps)
+        t_lo, t_hi = _iv_bounds(iv_theta)
         exact_match = (opt_theta == spec["reference_theta"]) if v_frac is None else True
 
         return SmoothRegimeOptimum(
@@ -325,8 +338,8 @@ class SmoothDispersionAnalyzer:
             reference_theta=spec["reference_theta"],
             exact_match=exact_match,
             binding_labels=binding_labels,
-            theta_iv_lo=float(iv_theta.a),
-            theta_iv_hi=float(iv_theta.b),
+            theta_iv_lo=t_lo,
+            theta_iv_hi=t_hi,
         )
 
     def audit_barrier_unsat_core(
@@ -468,6 +481,7 @@ class SmoothDispersionAnalyzer:
         verified = (z3_t2 == exact_t2) and (z3_t3 == exact_t3) and (z3_l1 == exact_l1)
 
         l1_iv = _frac_to_iv(exact_l1, dps=dps)
+        l1_lo, l1_hi = _iv_bounds(l1_iv)
         selberg_gap = SPECTRAL_ASSUMPTIONS["kim_sarnak"] - SPECTRAL_ASSUMPTIONS["selberg"]
 
         return MinimalLemmaSynthesis(
@@ -480,8 +494,8 @@ class SmoothDispersionAnalyzer:
             min_total_l1_budget=exact_l1,
             optimal_sigma_split=z3_sigma,
             z3_verified=verified,
-            l1_iv_lo=float(l1_iv.a),
-            l1_iv_hi=float(l1_iv.b),
+            l1_iv_lo=l1_lo,
+            l1_iv_hi=l1_hi,
             selberg_spectral_gap=selberg_gap,
             selberg_covers_type_ii_pinch=(selberg_gap >= exact_t2),
         )

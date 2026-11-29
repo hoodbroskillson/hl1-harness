@@ -29,6 +29,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from fractions import Fraction
+import math
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -42,10 +43,15 @@ from hl1_harness.exponent_pair_engine import _frac_str, _to_fraction, _z3_val_to
 
 
 def _frac_to_iv(val: Fraction, dps: int = 50) -> tuple[float, float]:
-    """Convert an exact Fraction to an outward-rounded (lo, hi) float enclosure."""
+    """Convert an exact Fraction to a strictly outward-rounded IEEE-754 (lo, hi) enclosure."""
     with mpmath.workdps(dps):
         iv = mpmath.iv.mpf(val.numerator) / mpmath.iv.mpf(val.denominator)
-        return float(iv.a), float(iv.b)
+        lo, hi = float(iv.a), float(iv.b)
+        if mpmath.mpf(lo) > iv.a:
+            lo = math.nextafter(lo, -math.inf)
+        if mpmath.mpf(hi) < iv.b:
+            hi = math.nextafter(hi, math.inf)
+        return lo, hi
 
 
 def _q(f: Fraction) -> z3.RatNumRef:

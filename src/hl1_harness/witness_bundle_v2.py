@@ -39,13 +39,14 @@ DEFAULT_BUNDLE_README_PATH = DEFAULT_BUNDLE_DIR / "README.md"
 # ---------------------------------------------------------------------------
 
 
+def _canonical_bytes(path: str | Path) -> bytes:
+    """Read file bytes with CRLF normalized to LF for cross-platform (Windows/Linux) SHA-256."""
+    return Path(path).read_bytes().replace(b"\r\n", b"\n")
+
+
 def sha256_file(path: str | Path) -> str:
-    """Compute the exact SHA-256 hex digest of a file's raw bytes."""
-    h = hashlib.sha256()
-    with Path(path).open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    """Compute the exact SHA-256 hex digest of a file (CRLF normalized to LF)."""
+    return hashlib.sha256(_canonical_bytes(path)).hexdigest()
 
 
 def check_lean_hygiene(path: str | Path) -> dict[str, bool]:
@@ -325,13 +326,14 @@ def build_bundle_manifest(repo_root: str | Path = REPO_ROOT) -> dict[str, Any]:
             fpath = root / rel_str
             if not fpath.exists():
                 raise FileNotFoundError(f"Flagship artifact missing: {fpath}")
-            digest = sha256_file(fpath)
+            raw = _canonical_bytes(fpath)
+            digest = hashlib.sha256(raw).hexdigest()
             checksum_index[rel_str] = digest
             artifacts.append(
                 {
                     "path": rel_str,
                     "sha256": digest,
-                    "bytes": fpath.stat().st_size,
+                    "bytes": len(raw),
                 }
             )
         flagship_entries.append(
@@ -358,9 +360,10 @@ def build_bundle_manifest(repo_root: str | Path = REPO_ROOT) -> dict[str, Any]:
     all_lean_clean = True
     for lf in lean_files:
         rel_str = lf.relative_to(root).as_posix()
-        digest = sha256_file(lf)
+        raw = _canonical_bytes(lf)
+        digest = hashlib.sha256(raw).hexdigest()
         checksum_index[rel_str] = digest
-        n_bytes = lf.stat().st_size
+        n_bytes = len(raw)
         n_lines = len(lf.read_text(encoding="utf-8").splitlines())
         hygiene = check_lean_hygiene(lf)
         total_lean_lines += n_lines

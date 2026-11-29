@@ -4,7 +4,7 @@
 - **Referee Script:** `scripts/cold_start_referee_v3.py` (ZERO imports from `hl1_harness`)
 - **AST Self-Audit Imported Modules:** `__future__, argparse, ast, dataclasses, fractions, hashlib, json, mpmath, pathlib, re, time, typing`
 - **Interval Precision:** `mpmath.iv` at `50` decimal digits
-- **Total Wall-Clock Runtime:** `0.2032s`
+- **Total Wall-Clock Runtime:** `0.1936s`
 
 ---
 
@@ -19,7 +19,7 @@
 | **3b. Artin `A`** | 50-dps `mpmath.iv` Lucas prime-zeta certification | `0.373955813619202288054728...` | **PASS** |
 | **3c. Meissel–Mertens `M`** | 50-dps `mpmath.iv` prime-zeta certification | `0.261497212847642783755426...` | **PASS** |
 | **3d. Guth–Maynard** | Exact `Fraction` `30/13 -> 17/30` identities | `7/7` exact rational identities verified | **PASS** |
-| **4. Lean 4 Hygiene Audit** | Zero `sorry`/`axiom`/`native_decide`/`admit`/`sorryAx` | `41` files, `5154` lines, `0` violations | **PASS** |
+| **4. Lean 4 Hygiene Audit** | Zero `sorry`/`axiom`/`native_decide`/`admit`/`sorryAx` | `41` files, `5156` lines, `0` violations | **PASS** |
 
 ---
 
@@ -35,7 +35,7 @@
 
 ## 2. Raw Tuple World-Record Re-Verification (`tuple-3409.txt[5:3409]`)
 
-- **Source file:** `results/classical-bv-30634/tuple-3409.txt` (SHA-256 `70cd1d0fc40744de0ed6d9b965bf2871bf7cbfb56aa48fc0ec93cc849fc29b8a`)
+- **Source file:** `results/classical-bv-30634/tuple-3409.txt` (SHA-256 `3f8869c17bbb7734f297fd97c5571ea58e085c7d167559248d5dc6914a7aa629`)
 - **Slice `[5:3409]`:** `k = 3404`, raw range `[52, 30634]`, exact diameter **`30582`**
 - **Admissibility:** strictly increasing = `True`, all `478` primes $\le 3,404$ (max prime `3391`) checked, blocking primes = `[]`, min avoided residues = `1`.
 
@@ -53,6 +53,6 @@
 ## 4. Complete Lean 4 Hygiene Audit (`results/**/*.lean`)
 
 - **Files audited:** `41`
-- **Total lines scanned:** `5154`
+- **Total lines scanned:** `5156`
 - **Forbidden tokens (outside comments/strings):** `sorry, axiom, native_decide, admit, sorryAx`
 - **Total violations:** `0` (`failed_files = []`)
