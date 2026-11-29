@@ -27,6 +27,9 @@ jobs:
       - name: Run full pytest verification suite
         run: uv run pytest -v
 
+      - name: Run zero-shared-code cold-start hostile referee
+        run: uv run python scripts/cold_start_referee.py
+
   lean4-verify:
     name: Lean 4 Formal Certificate Verification
     runs-on: ubuntu-latest
@@ -50,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=(results/phase6/lean_tuples/*.lean results/phase6/lean_gaps/*.lean results/phase12/lean_3409/*.lean results/phase13/lean_h2_barrier/*.lean results/phase14/lean_harman/*.lean)
+          files=(results/phase6/lean_tuples/*.lean results/phase6/lean_gaps/*.lean results/phase12/lean_3409/*.lean results/phase13/lean_h2_barrier/*.lean results/phase14/lean_harman/*.lean results/phase15/lean_records/*.lean)
           count="${#files[@]}"
           test "$count" -gt 0
           printf '%s\0' "${files[@]}" | xargs -0 -n 1 -P "$(nproc)" bash -c 'f="$1"; echo "Verifying $f ..."; lean "$f"' _

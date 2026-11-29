@@ -1,0 +1,97 @@
+cff-version: 1.2.0
+title: "hl1-harness: Computer-Verified Explicit Bounds for Multi-Prime Gaps, Certified Harman Sieve LPs, and Core Lean 4 Proofs"
+message: "If you use hl1-harness or its computer-verified certificates in your research, please cite both the software and the accompanying preprint."
+type: software
+version: "1.0.0"
+date-released: "2026-11-29"
+license: MIT
+repository-code: "https://github.com/hoodbroskillson/hl1-harness"
+url: "https://github.com/hoodbroskillson/hl1-harness"
+authors:
+  - name: "HL1 Harness Contributors"
+    website: "https://github.com/hoodbroskillson/hl1-harness"
+keywords:
+  - analytic-number-theory
+  - bounded-gaps-between-primes
+  - hardy-littlewood-conjecture
+  - maynard-tao-sieve
+  - harman-sieve
+  - zero-density-estimates
+  - interval-arithmetic
+  - flint-arb
+  - lean4
+  - z3
+abstract: >-
+  Verification kernel, evolutionary sieve/tuple search engine, outward-rounded
+  FLINT/Arb and mpmath.iv interval-arithmetic certifier, exact rational-dual
+  Harman LP solver, Guth-Maynard zero-density deduction engine, and zero-Mathlib
+  Core Lean 4 certificate suite for First Hardy-Littlewood and bounded gaps
+  between primes research. Establishes unconditional classical
+  Bombieri-Vinogradov bounds H_2 <= 30,628 (and flagship FLINT/Arb + Lean 4
+  H_2 <= 30,634), H_3 <= 2,652,034, H_4 <= 218,198,956, and
+  H_5 <= 14,732,257,215, alongside formal standard-simplex barriers, certified
+  4D/5D Harman sieve LPs, and Core Lean 4 proofs.
+preferred-citation:
+  type: article
+  title: "Computer-Verified Explicit Bounds for Multi-Prime Gaps: Classical Bombieri-Vinogradov Certificates, Tilted Berry-Esseen Layer-Cake Inequalities, and Formal Verification"
+  authors:
+    - name: "HL1 Harness Contributors"
+  year: 2026
+  url: "https://github.com/hoodbroskillson/hl1-harness/blob/main/paper/main.tex"
+  notes: "Preprint manuscript (paper/main.tex) accompanying hl1-harness v1.0.0 for arXiv and Zenodo archival."
+references:
+  - type: article
+    title: "Bounded gaps between primes"
+    authors:
+      - family-names: Zhang
+        given-names: Yitang
+    journal: "Annals of Mathematics"
+    volume: 179
+    issue: 3
+    start: 1121
+    end: 1174
+    year: 2014
+  - type: article
+    title: "Small gaps between primes"
+    authors:
+      - family-names: Maynard
+        given-names: James
+    journal: "Annals of Mathematics"
+    volume: 181
+    issue: 1
+    start: 383
+    end: 413
+    year: 2015
+  - type: article
+    title: "Variants of the Selberg sieve, and bounded intervals containing many primes"
+    authors:
+      - name: "D. H. J. Polymath"
+    journal: "Research in the Mathematical Sciences"
+    volume: 1
+    year: 2014
+  - type: article
+    title: "The difference between consecutive primes, II"
+    authors:
+      - family-names: Baker
+        given-names: "R. C."
+      - family-names: Harman
+        given-names: Glyn
+      - family-names: Pintz
+        given-names: Janos
+    journal: "Proceedings of the London Mathematical Society"
+    volume: 83
+    issue: 3
+    start: 532
+    end: 562
+    year: 2001
+  - type: article
+    title: "New large value estimates for Dirichlet polynomials"
+    authors:
+      - family-names: Guth
+        given-names: Larry
+      - family-names: Maynard
+        given-names: James
+    year: 2024
+    identifiers:
+      - type: other
+        value: "arXiv:2405.20552"
