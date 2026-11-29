@@ -70,8 +70,14 @@ def _frac_to_iv(val: Fraction, dps: int = 50) -> mpmath.iv.mpf:
 
 
 def _iv_to_bounds(x: mpmath.iv.mpf) -> tuple[float, float]:
-    """Extract conservative (lower, upper) Python floats from an mpmath.iv interval."""
-    return float(x.a), float(x.b)
+    """Extract strictly outward-rounded (lower, upper) IEEE-754 floats from an mpmath.iv interval."""
+    lo = float(x.a)
+    hi = float(x.b)
+    if mpmath.mpf(lo) > x.a:
+        lo = math.nextafter(lo, -math.inf)
+    if mpmath.mpf(hi) < x.b:
+        hi = math.nextafter(hi, math.inf)
+    return lo, hi
 
 
 # ---------------------------------------------------------------------------
