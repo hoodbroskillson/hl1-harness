@@ -45,19 +45,16 @@ jobs:
       - name: Check Lean 4 version
         run: lean --version
 
-      - name: Compile all standalone Lean 4 certificates
+      - name: Compile all standalone Lean 4 certificates (parallel xargs)
         shell: bash
         run: |
           set -euo pipefail
           shopt -s nullglob
-          count=0
-          for f in results/phase6/lean_tuples/*.lean results/phase6/lean_gaps/*.lean results/phase12/lean_3409/*.lean results/phase13/lean_h2_barrier/*.lean results/phase14/lean_harman/*.lean; do
-            echo "Verifying $f ..."
-            lean "$f"
-            count=$((count + 1))
-          done
-          echo "Successfully verified $count Lean 4 certificate files."
+          files=(results/phase6/lean_tuples/*.lean results/phase6/lean_gaps/*.lean results/phase12/lean_3409/*.lean results/phase13/lean_h2_barrier/*.lean results/phase14/lean_harman/*.lean)
+          count="${#files[@]}"
           test "$count" -gt 0
+          printf '%s\0' "${files[@]}" | xargs -0 -n 1 -P "$(nproc)" bash -c 'f="$1"; echo "Verifying $f ..."; lean "$f"' _
+          echo "Successfully verified $count Lean 4 certificate files in parallel."
 
       - name: Set up uv and Python 3.12
         uses: astral-sh/setup-uv@v4
@@ -72,6 +69,7 @@ jobs:
         run: |
           uv run pytest tests/test_phase5_lean.py -v
           uv run pytest tests/test_phase11_alpha_evolve_lean.py -v
+          uv run pytest tests/test_phase13_lean_turbo.py -v
 
   flint-arb-verify:
     name: FLINT/Arb H_2 <= 30,634 Verification
@@ -95,3 +93,6 @@ jobs:
 
       - name: Verify classical standard-simplex barrier calculation
         run: uv run --no-project --with python-flint==0.8.0 python results/classical-bv-30634/barrier.py
+
+      - name: Run Phase 13 FLINT/Arb layer-cake certifier tests
+        run: uv run --extra dev --with python-flint==0.8.0 pytest tests/test_phase13_arb_layercake.py -v

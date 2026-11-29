@@ -1,0 +1,19 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "hl1-rust-sieve"
+version = "0.1.0"
+description = "Rust PyO3/rayon bit-packed Sutherland sieve and incremental tabu polisher for hl1-harness"
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[tool.maturin]
+module-name = "hl1_rust_sieve"
+features = ["pyo3/extension-module"]
+strip = true

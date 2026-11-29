@@ -7,6 +7,15 @@ import json
 import sys
 
 from hl1_harness.alpha_evolve_lean import AlphaEvolveOrchestrator
+from hl1_harness.arb_layercake_fast import (
+    DEFAULT_K15707_PARAMS,
+    benchmark_layercake_backends,
+    certify_layercake_fast,
+)
+from hl1_harness.batch_vectorized_engine import (
+    BatchSieveProxy,
+    benchmark_rfft_vs_fft,
+)
 from hl1_harness.bilinear_oracle import WeightSpec
 from hl1_harness.campaign_runner import CampaignConfig, ObstructionGraph, ResearchCampaignRunner
 from hl1_harness.cegis_synthesizer import CEGISTrackBBackend
@@ -22,6 +31,7 @@ from hl1_harness.dispersion_axioms import DispersionClaim
 from hl1_harness.exponent_checker import ProofStepClaim
 from hl1_harness.exponent_pair_engine import ExponentPairEngine
 from hl1_harness.fast_tuple_engine import sweep_fast_tuples
+from hl1_harness.fast_z3_buchstab_cache import benchmark_z3_and_buchstab_cache
 from hl1_harness.functional_sieve_evolver import FunctionalSieveEvolver
 from hl1_harness.harman_lp_4d import HarmanLPSolver
 from hl1_harness.harman_sieve import HarmanSieveEvaluator
@@ -31,8 +41,13 @@ from hl1_harness.lean_export import (
     export_witness_record_lean,
     verify_lean_certificate,
 )
+from hl1_harness.lean_parallel_exporter import (
+    export_sharded_admissible_tuple_lean,
+    verify_lean_files_parallel,
+)
 from hl1_harness.lemma_planner import BackwardChainingLemmaPlanner
 from hl1_harness.meta_obstruction_miner import MetaObstructionMiner, benchmark_search_compression
+from hl1_harness.native_sieve_bridge import benchmark_native_vs_baseline
 from hl1_harness.radial_smooth_certifier import certify_stadlmann_h2_record
 from hl1_harness.multi_prime_gaps import render_multi_prime_markdown
 from hl1_harness.symbolic_search import (
@@ -413,6 +428,60 @@ def build_parser() -> argparse.ArgumentParser:
     p_ae.add_argument("--theta", type=float, default=0.5)
     p_ae.add_argument("--rounds", type=int, default=3)
     p_ae.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    # --- Phase 13: Ultra Instinct Speedup Engines ---
+    p_arb = sub.add_parser(
+        "arb-certify",
+        help="Phase 13: C-speed FLINT/Arb (with mpmath.iv fallback) layer-cake Chernoff certifier.",
+    )
+    p_arb.add_argument("--k", type=int, default=15707)
+    p_arb.add_argument("--threshold", type=float, default=8.0)
+    p_arb.add_argument("--n-layers", type=int, default=192)
+    p_arb.add_argument("--n-subintervals", type=int, default=512)
+    p_arb.add_argument("--prec-bits", type=int, default=128)
+    p_arb.add_argument("--backend", choices=["auto", "flint_arb", "mpmath_iv"], default="auto")
+    p_arb.add_argument("--benchmark", action="store_true", help="Benchmark fast backend vs baseline.")
+    p_arb.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    p_ns = sub.add_parser(
+        "native-sieve",
+        help="Phase 13: Rust PyO3/rayon or preallocated zero-alloc NumPy Sutherland sieve benchmark.",
+    )
+    p_ns.add_argument("--ks", nargs="+", type=int, default=[100, 500, 2000])
+    p_ns.add_argument("--seed", type=int, default=42)
+    p_ns.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    p_lp = sub.add_parser(
+        "lean-parallel",
+        help="Phase 13: Parallel Lean 4 verifier and sharded Core Lean 4 admissible-tuple exporter.",
+    )
+    p_lp.add_argument("--paths", nargs="+", type=str, default=None, help="Existing .lean files to verify in parallel.")
+    p_lp.add_argument("--tuple", nargs="+", type=int, default=None, dest="h_tuple", help="Admissible k-tuple offsets to shard.")
+    p_lp.add_argument("--shard-size", type=int, default=64)
+    p_lp.add_argument("--output-dir", type=str, default=None)
+    p_lp.add_argument("--max-workers", type=int, default=None)
+    p_lp.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    p_z3c = sub.add_parser(
+        "z3-cache-bench",
+        help="Phase 13: Incremental Z3 context pool & Buchstab 3D/4D cell-mass cache benchmark.",
+    )
+    p_z3c.add_argument("--n-z3-queries", type=int, default=40)
+    p_z3c.add_argument("--n-buchstab-rounds", type=int, default=4)
+    p_z3c.add_argument("--format", choices=["json", "markdown"], default="json")
+
+    p_bt = sub.add_parser(
+        "batch-turbo",
+        help="Phase 13: Batch-vectorized sieve evolution proxy & Real-FFT Circle Method benchmark.",
+    )
+    p_bt.add_argument("--mode", choices=["evolve", "rfft", "both"], default="both")
+    p_bt.add_argument("--k", type=int, default=10)
+    p_bt.add_argument("--generations", type=int, default=10)
+    p_bt.add_argument("--pop-size", type=int, default=32)
+    p_bt.add_argument("--x", type=int, default=4096)
+    p_bt.add_argument("--shift-h", type=int, default=2)
+    p_bt.add_argument("--seed", type=int, default=42)
+    p_bt.add_argument("--format", choices=["json", "markdown"], default="json")
 
     return parser
 
@@ -873,6 +942,121 @@ def main(argv: list[str] | None = None) -> int:
             print(report.render_markdown())
         else:
             print(json.dumps(report.to_dict(), indent=2))
+        return 0
+
+    if args.command == "arb-certify":
+        if args.benchmark:
+            bench = benchmark_layercake_backends(
+                k=args.k,
+                threshold=args.threshold,
+                n_layers=args.n_layers,
+                n_subintervals=args.n_subintervals,
+                prec_bits=args.prec_bits,
+                backend=args.backend,
+            )
+            if args.format == "markdown":
+                print(bench.render_markdown())
+            else:
+                print(json.dumps(bench.to_dict(), indent=2))
+            return 0 if bench.both_certified else 1
+        res = certify_layercake_fast(
+            k=args.k,
+            A1=DEFAULT_K15707_PARAMS["A1"],
+            B1=DEFAULT_K15707_PARAMS["B1"],
+            beta1=DEFAULT_K15707_PARAMS["beta1"],
+            T=DEFAULT_K15707_PARAMS["T"],
+            threshold=args.threshold,
+            n_layers=args.n_layers,
+            n_subintervals=args.n_subintervals,
+            prec_bits=args.prec_bits,
+            backend=args.backend,
+        )
+        if args.format == "markdown":
+            print(res.render_markdown())
+        else:
+            print(json.dumps(res.to_dict(), indent=2))
+        return 0 if res.certified_above_threshold else 1
+
+    if args.command == "native-sieve":
+        bench = benchmark_native_vs_baseline(k_values=tuple(args.ks), seed=args.seed)
+        if args.format == "markdown":
+            print(bench.render_markdown())
+        else:
+            print(json.dumps(bench.to_dict(), indent=2))
+        return 0 if bench.all_admissible else 1
+
+    if args.command == "lean-parallel":
+        if args.h_tuple:
+            manifest = export_sharded_admissible_tuple_lean(
+                args.h_tuple,
+                shard_size=args.shard_size,
+                output_dir=args.output_dir,
+            )
+            verify_report = (
+                verify_lean_files_parallel(
+                    manifest.shard_paths,
+                    max_workers=args.max_workers,
+                )
+                if manifest.shard_paths
+                else None
+            )
+            if args.format == "markdown":
+                print(manifest.render_markdown())
+                if verify_report is not None:
+                    print("\n" + verify_report.render_markdown())
+            else:
+                payload: dict[str, object] = {"manifest": manifest.to_dict()}
+                if verify_report is not None:
+                    payload["verification"] = verify_report.to_dict()
+                print(json.dumps(payload, indent=2))
+            return 0 if (verify_report is None or verify_report.failed == 0) else 1
+        if args.paths:
+            report = verify_lean_files_parallel(args.paths, max_workers=args.max_workers)
+            if args.format == "markdown":
+                print(report.render_markdown())
+            else:
+                print(json.dumps(report.to_dict(), indent=2))
+            return 0 if report.failed == 0 else 1
+        print(json.dumps({"error": "Provide either --paths or --tuple."}))
+        return 1
+
+    if args.command == "z3-cache-bench":
+        report = benchmark_z3_and_buchstab_cache(
+            n_z3_queries=args.n_z3_queries,
+            n_buchstab_rounds=args.n_buchstab_rounds,
+        )
+        if args.format == "markdown":
+            print(report.render_markdown())
+        else:
+            print(json.dumps(report.to_dict(), indent=2))
+        return 0
+
+    if args.command == "batch-turbo":
+        evolve_res = None
+        rfft_res = None
+        if args.mode in ("evolve", "both"):
+            evolve_res = BatchSieveProxy().evolve_batch(
+                k=args.k,
+                generations=args.generations,
+                pop_size=args.pop_size,
+                seed=args.seed,
+            )
+        if args.mode in ("rfft", "both"):
+            rfft_res = benchmark_rfft_vs_fft(x=args.x, shift_h=args.shift_h)
+        if args.format == "markdown":
+            parts = []
+            if evolve_res is not None:
+                parts.append(evolve_res.render_markdown())
+            if rfft_res is not None:
+                parts.append(rfft_res.render_markdown())
+            print("\n\n".join(parts))
+        else:
+            payload = {}
+            if evolve_res is not None:
+                payload["evolve"] = evolve_res.to_dict()
+            if rfft_res is not None:
+                payload["rfft"] = rfft_res.to_dict()
+            print(json.dumps(payload, indent=2))
         return 0
 
     return 1
