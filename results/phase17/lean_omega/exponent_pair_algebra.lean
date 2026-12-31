@@ -91,7 +91,7 @@ theorem B_proc_involution (p : ExpPair) : epEq (B_proc (B_proc p)) p := by
   exact And.intro hk hl
 
 theorem B_proc_valid (p : ExpPair) (hv : epValid p) : epValid (B_proc p) := by
-  dsimp [B_proc]
+  dsimp only [epValid, B_proc]
   have hkd : 0 < p.kd := hv.1
   have hld : 0 < p.ld := hv.2.1
   have hkn0 : 0 ≤ p.kn := hv.2.2.1
@@ -105,7 +105,7 @@ theorem B_proc_valid (p : ExpPair) (hv : epValid p) : epValid (B_proc p) := by
 -- ============================================================================
 
 theorem A_proc_valid (p : ExpPair) (hv : epValid p) : epValid (A_proc p) := by
-  dsimp [A_proc]
+  dsimp only [epValid, A_proc]
   have hkd : 0 < p.kd := hv.1
   have hld : 0 < p.ld := hv.2.1
   have hkn0 : 0 ≤ p.kn := hv.2.2.1

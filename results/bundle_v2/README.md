@@ -8,7 +8,7 @@ in `hl1-harness`.
 
 - **Schema version**: `2.0.0`
 - **Flagship certified bounds**: `15`
-- **Standalone Core Lean 4 certificates**: `41` (`5,156` lines, `261,081` bytes, hygiene clean: `True`)
+- **Standalone Core Lean 4 certificates**: `41` (`5,156` lines, `261,109` bytes, hygiene clean: `True`)
 - **Total SHA-256-tracked files**: `61`
 
 ## One-Command Integrity & Tamper Verification
@@ -54,7 +54,7 @@ and compile directly with `lean <file>`.
 | `results/phase16/lean_3feat/admissible_k3406_d30606.lean` | 989 | 60,671 | `a6ccf86a09a8048f` | PASS |
 | `results/phase16/lean_3feat/three_feature_telescoping.lean` | 138 | 6,270 | `e7e715621f8537f2` | PASS |
 | `results/phase17/lean_omega/admissible_k445_d3210.lean` | 349 | 15,072 | `97cb601a8f0eea10` | PASS |
-| `results/phase17/lean_omega/exponent_pair_algebra.lean` | 188 | 8,766 | `85ad063f4207d6f8` | PASS |
+| `results/phase17/lean_omega/exponent_pair_algebra.lean` | 188 | 8,794 | `b936d1cbbe04cb99` | PASS |
 | `results/phase17/lean_omega/four_feature_telescoping.lean` | 187 | 8,160 | `00ea3654ead4e2dd` | PASS |
 | `results/phase17/lean_omega/sieve_parity_barrier.lean` | 179 | 6,847 | `edefd468e62c24e6` | PASS |
 | `results/phase6/lean_gaps/gap_m2_bv_k385_H2820.lean` | 19 | 537 | `ae07d8297d391f1f` | PASS |

@@ -7,7 +7,7 @@
     "lean_certificates_count": 41,
     "total_tracked_files": 61,
     "total_lean_lines": 5156,
-    "total_lean_bytes": 261081,
+    "total_lean_bytes": 261109,
     "all_lean_hygiene_clean": true
   },
   "flagship_bounds": [
@@ -455,8 +455,8 @@
     },
     {
       "path": "results/phase17/lean_omega/exponent_pair_algebra.lean",
-      "sha256": "85ad063f4207d6f8037025162e264786c82a5a9866c6bcf60eb48da539f435e4",
-      "bytes": 8766,
+      "sha256": "b936d1cbbe04cb9959b67b1e1b199649ce7f001a80de0c63ae56bb9b875413bb",
+      "bytes": 8794,
       "lines": 188,
       "hygiene_clean": true,
       "reproduce_cmd": "lean results/phase17/lean_omega/exponent_pair_algebra.lean"
@@ -723,7 +723,7 @@
     "results/phase16/lean_3feat/admissible_k3406_d30606.lean": "a6ccf86a09a8048fb30ba2bf791f2c0f8b6c23e2c5490f83c6aa65808889e852",
     "results/phase16/lean_3feat/three_feature_telescoping.lean": "e7e715621f8537f20990f40612b81cdd1e2ad05548262502923232313255e005",
     "results/phase17/lean_omega/admissible_k445_d3210.lean": "97cb601a8f0eea1075b71862d7c8d2aa218831ba89d7ae792864f3b1cf08ea9e",
-    "results/phase17/lean_omega/exponent_pair_algebra.lean": "85ad063f4207d6f8037025162e264786c82a5a9866c6bcf60eb48da539f435e4",
+    "results/phase17/lean_omega/exponent_pair_algebra.lean": "b936d1cbbe04cb9959b67b1e1b199649ce7f001a80de0c63ae56bb9b875413bb",
     "results/phase17/lean_omega/four_feature_telescoping.lean": "00ea3654ead4e2dd763fb2ad600685bc65987380cf7e30f23a22c52d7e33d26b",
     "results/phase17/lean_omega/sieve_parity_barrier.lean": "edefd468e62c24e692c76dd5f5481ce0a3edd21ba42e750ea56f8ab3041b893b",
     "results/phase6/lean_gaps/gap_m2_bv_k385_H2820.lean": "ae07d8297d391f1f4274290274b97eb798c6155fafd0f84f1cfcbd76579d4043",
